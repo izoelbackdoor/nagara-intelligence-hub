@@ -97,6 +97,7 @@
       <div class="kl-sec">
         <h3>Katalog layanan NADI</h3>
         <div class="kl-sub">${siap} siap jual · ${soon} coming soon. Harga = harga "mulai"; angka final selalu dari penawaran. Sumber yang sama dipakai AI draft balasan (kb/pricing.md).</div>
+        <div style="margin:-4px 0 10px"><button class="kl-btn" onclick="klFormPenawaranSemua()">Cetak penawaran semua paket siap jual</button><span class="kl-sub" style="margin-left:6px">Klik kartu layanan untuk detail & penawaran per paket.</span><div id="kl-pnw-semua"></div></div>
         <div class="kl-tabs">
           <button class="${S.lini === 'studio' ? 'on' : ''}" onclick="klLini('studio')">Studio NADI · jasa</button>
           <button class="${S.lini === 'platform' ? 'on' : ''}" onclick="klLini('platform')">NADI Platform · SaaS</button>
@@ -222,9 +223,11 @@
       ${kv.length ? `<h5>Ketentuan</h5><div class="kv">${kv.map(([a, b]) => `<span>${a}</span><span>${esc(b)}</span>`).join('')}</div>` : ''}
       ${d.catatan ? `<div class="nt">${esc(d.catatan)}</div>` : ''}
       ${!d.cocok_untuk && !(d.termasuk || []).length ? '<div class="kl-sub" style="margin-top:12px">Detail layanan belum diisi.</div>' : ''}
+      <div id="kl-pnw"></div>
       <div class="ft"><span class="kl-sub" style="margin:0;flex:1">${n.aktif || 0} klien aktif</span>
         ${k.url ? `<a class="kl-btn" href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">Buka produk ↗</a>` : ''}
         <button class="kl-btn" id="kl-salin">Salin ringkasan untuk WA</button>
+        <button class="kl-btn" onclick="klFormPenawaran('${k.kode}')">Buat penawaran</button>
         <button class="kl-btn pri" onclick="klTutupDetail()">Tutup</button></div>
     </div>`;
     ov.addEventListener('click', (e) => { if (e.target === ov) klTutupDetail(); });
@@ -237,6 +240,42 @@
   };
   function escTutup(e) { if (e.key === 'Escape') klTutupDetail(); }
   window.klTutupDetail = function () { const o = $('kl-ov'); if (o) o.remove(); document.removeEventListener('keydown', escTutup); };
+
+  // ── Penawaran per paket (js/penawaran-paket.js) ──
+  function formPnw(single, k) {
+    return `<div class="kl-form" style="margin-top:14px">
+      <div class="full" style="font-weight:600;font-size:12.5px">${single ? 'Penawaran ' + esc(k.nama) : 'Penawaran semua paket siap jual'}</div>
+      <div><label>Nama usaha / klien (kosongkan = versi umum)<input id="pn-usaha"></label></div>
+      <div><label>Nama PIC (opsional)<input id="pn-pic"></label></div>
+      ${single ? `<div><label>Harga penawaran (Rp)<input id="pn-harga" inputmode="numeric" placeholder="${k.harga_mulai || ''} (harga mulai)"></label></div>` : ''}
+      <div><label>Penanda tangan<input id="pn-ttd" value="Imam Zoel"></label></div>
+      <div class="full"><label>Kebutuhan klien (untuk surat pengantar, opsional)<input id="pn-kebutuhan" placeholder="mis. membuat website bengkel agar mudah ditemukan di Google"></label></div>
+      <div class="full"><label style="display:flex;gap:6px;align-items:center"><input id="pn-surat" type="checkbox" checked style="width:auto;margin:0"> Sertakan surat pengantar</label></div>
+      <div class="full"><button class="kl-btn pri" onclick="klBuatPenawaran(${single ? `'${k.kode}'` : 'null'})">Buat dokumen</button>
+        <span class="kl-sub" style="margin:0 0 0 8px">Terbuka di tab baru, siap cetak / simpan PDF. Tidak tersimpan sebagai penawaran resmi.</span></div>
+    </div>`;
+  }
+  window.klFormPenawaran = function (kode) {
+    const el = $('kl-pnw'); if (!el) return;
+    if (el.innerHTML) { el.innerHTML = ''; return; }
+    const k = (S.d.katalog || []).find((x) => x.kode === kode);
+    el.innerHTML = formPnw(true, k);
+    $('pn-usaha').focus();
+  };
+  window.klFormPenawaranSemua = function () {
+    const el = $('kl-pnw-semua'); if (!el) return;
+    el.innerHTML = el.innerHTML ? '' : formPnw(false);
+  };
+  window.klBuatPenawaran = function (kode) {
+    if (!window.NadiPenawaran) { alert('Modul penawaran belum termuat. Muat ulang halaman.'); return; }
+    const kat = S.d.katalog || [];
+    const items = kode ? kat.filter((x) => x.kode === kode) : kat.filter((x) => x.lini === 'studio' && x.status === 'aktif');
+    const v = (id) => ($(id) ? $(id).value.trim() : '');
+    window.NadiPenawaran.buka(items, {
+      nama_usaha: v('pn-usaha'), pic: v('pn-pic'), harga: kode ? v('pn-harga').replace(/\D/g, '') : '',
+      penanda: v('pn-ttd') || 'Imam Zoel', kebutuhan: v('pn-kebutuhan'), surat: $('pn-surat') ? $('pn-surat').checked : false,
+    }, kat);
+  };
 
   window.klInit = function () { css(); render(); muat(); };
   window.klLini = function (l) { S.lini = l; render(); };

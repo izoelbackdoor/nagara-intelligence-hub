@@ -51,6 +51,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "js/penawaran-paket.js",
+      "use": "@vercel/static"
+    },
+    {
       "src": "js/klien-ui.js",
       "use": "@vercel/static"
     },
@@ -157,6 +161,10 @@
     {
       "src": "/js/inbox-wa.js",
       "dest": "/js/inbox-wa.js"
+    },
+    {
+      "src": "/js/penawaran-paket.js",
+      "dest": "/js/penawaran-paket.js"
     },
     {
       "src": "/js/klien-ui.js",
