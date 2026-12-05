@@ -58,6 +58,19 @@
     .kl-tg{font-size:11.5px;margin-bottom:3px}
     .kl-tg .s-lunas{color:#17663a}.kl-tg .s-belum,.kl-tg .s-menunggu{color:#a14d00}
     .kl-err{background:#fde4e4;color:#b42318;border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:10px}
+    .kl-item{cursor:pointer;transition:border-color .12s,box-shadow .12s}.kl-item:hover{border-color:#c9b89e;box-shadow:0 2px 8px rgba(36,30,26,.06)}
+    .kl-ov{position:fixed;inset:0;background:rgba(20,16,12,.45);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow-y:auto}
+    .kl-md{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25);color:var(--sand-text)}
+    .kl-md h2{margin:6px 0 2px;font-family:'Space Grotesk',inherit;font-size:20px}
+    .kl-md .hg{font-family:'Space Grotesk',inherit;font-size:18px;font-weight:600;margin:6px 0 12px}
+    .kl-md .hg small{font-size:12px;color:var(--sand-text2);font-weight:400}
+    .kl-md h5{margin:16px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sand-text2)}
+    .kl-md ul{margin:0;padding:0;list-style:none}.kl-md li{font-size:13px;line-height:1.5;padding:3px 0 3px 22px;position:relative}
+    .kl-md li.y::before{content:'✓';position:absolute;left:2px;color:#17663a;font-weight:700}
+    .kl-md li.n::before{content:'✕';position:absolute;left:3px;color:#b42318}
+    .kl-md .kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:13px;margin-top:4px}.kl-md .kv span:nth-child(odd){color:var(--sand-text2)}
+    .kl-md .nt{background:#fff1e0;color:#7a3d00;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-top:12px}
+    .kl-md .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
     @media (max-width:900px){.kl-kpis{grid-template-columns:repeat(2,1fr)}.kl-tbl{display:block;overflow-x:auto}}`;
     document.head.appendChild(st);
   }
@@ -90,10 +103,10 @@
         </div>
         ${grup.map((g) => `<div class="kl-grp"><h4>${esc(g)}</h4><div class="kl-cat">${daftar.filter((k) => k.kelompok === g).map((k) => {
           const n = per[k.kode] || {};
-          return `<div class="kl-item ${k.status !== 'aktif' ? 'soon' : ''}"><span class="kl-badge ${k.status}">${LBL[k.status] || k.status}</span>
+          return `<div class="kl-item ${k.status !== 'aktif' ? 'soon' : ''}" role="button" tabindex="0" title="Lihat detail layanan" onclick="klDetail('${k.kode}')" onkeydown="if(event.key==='Enter')klDetail('${k.kode}')"><span class="kl-badge ${k.status}">${LBL[k.status] || k.status}</span>
             <b>${esc(k.nama)}</b>${k.deskripsi ? `<p>${esc(k.deskripsi)}</p>` : '<p></p>'}
             <span class="h">${k.harga_mulai ? rp(k.harga_mulai) + `<small>${MODEL[k.model] || ''}</small>` : '<small>Penawaran khusus</small>'}</span>
-            <span class="k">${n.aktif || 0} klien aktif</span></div>`;
+            <span class="k">${n.aktif || 0} klien aktif · <u>detail</u></span></div>`;
         }).join('')}</div></div>`).join('')}
       </div>
       <div class="kl-sec">
@@ -180,6 +193,50 @@
     try { const r = await api('POST', body); S.buka = null; S.form = null; await muat(); return r; }
     catch (e) { if (n) n.textContent = 'Gagal: ' + e.message; else { S.err = e.message; render(); } return null; }
   }
+
+  const MODEL_LBL = { sekali: 'sekali bayar', bulanan: '/bulan', langganan: '/bulan', khusus: 'penawaran khusus' };
+  function ringkasWA(k) {
+    const d = k.detail || {};
+    const harga = k.harga_mulai ? `mulai ${rp(k.harga_mulai)}${k.model === 'bulanan' || k.model === 'langganan' ? '/bulan' : ''}` : 'sesuai penawaran';
+    return [`*${k.nama}* — ${harga}`, d.cocok_untuk ? `Cocok untuk: ${d.cocok_untuk}` : '',
+      (d.termasuk || []).length ? 'Termasuk:\n' + d.termasuk.map((x) => '• ' + x).join('\n') : '',
+      (d.tidak_termasuk || []).length ? 'Belum termasuk:\n' + d.tidak_termasuk.map((x) => '• ' + x).join('\n') : '',
+      d.estimasi && d.estimasi !== '—' ? `Estimasi: ${d.estimasi}` : '', d.pembayaran && d.pembayaran !== '—' ? `Pembayaran: ${d.pembayaran}` : '',
+      'Harga final mengikuti penawaran tertulis setelah kebutuhan jelas.'].filter(Boolean).join('\n\n');
+  }
+  window.klDetail = function (kode) {
+    const k = (S.d.katalog || []).find((x) => x.kode === kode); if (!k) return;
+    const d = k.detail || {}, n = (S.d.per_layanan || []).find((x) => x.kode === kode) || {};
+    const LBL = { aktif: 'Siap jual', akan_datang: 'Coming soon', ide: 'Ide' };
+    const li = (arr, c) => (arr || []).map((x) => `<li class="${c}">${esc(x)}</li>`).join('');
+    const kv = [['Estimasi', d.estimasi], ['Syarat dari klien', d.syarat], ['Pembayaran', d.pembayaran]].filter((x) => x[1] && x[1] !== '—');
+    const ov = document.createElement('div'); ov.className = 'kl-ov'; ov.id = 'kl-ov';
+    ov.innerHTML = `<div class="kl-md" role="dialog" aria-modal="true" aria-label="Detail ${esc(k.nama)}">
+      <span class="kl-badge ${k.status}" style="position:static">${LBL[k.status] || k.status}</span>
+      <span style="font-size:11.5px;color:var(--sand-text2);margin-left:6px">${k.lini === 'studio' ? 'Studio NADI' : 'NADI Platform'} · ${esc(k.kelompok || '')}</span>
+      <h2>${esc(k.nama)}</h2>
+      <div class="hg">${k.harga_mulai ? 'mulai ' + rp(k.harga_mulai) + ` <small>${MODEL_LBL[k.model] || ''}</small>` : '<small>Penawaran khusus / belum ada harga</small>'}</div>
+      ${d.cocok_untuk ? `<div style="font-size:13.5px;line-height:1.55">${esc(d.cocok_untuk)}</div>` : ''}
+      ${(d.termasuk || []).length ? `<h5>Yang didapat</h5><ul>${li(d.termasuk, 'y')}</ul>` : ''}
+      ${(d.tidak_termasuk || []).length ? `<h5>Belum termasuk</h5><ul>${li(d.tidak_termasuk, 'n')}</ul>` : ''}
+      ${kv.length ? `<h5>Ketentuan</h5><div class="kv">${kv.map(([a, b]) => `<span>${a}</span><span>${esc(b)}</span>`).join('')}</div>` : ''}
+      ${d.catatan ? `<div class="nt">${esc(d.catatan)}</div>` : ''}
+      ${!d.cocok_untuk && !(d.termasuk || []).length ? '<div class="kl-sub" style="margin-top:12px">Detail layanan belum diisi.</div>' : ''}
+      <div class="ft"><span class="kl-sub" style="margin:0;flex:1">${n.aktif || 0} klien aktif</span>
+        ${k.url ? `<a class="kl-btn" href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">Buka produk ↗</a>` : ''}
+        <button class="kl-btn" id="kl-salin">Salin ringkasan untuk WA</button>
+        <button class="kl-btn pri" onclick="klTutupDetail()">Tutup</button></div>
+    </div>`;
+    ov.addEventListener('click', (e) => { if (e.target === ov) klTutupDetail(); });
+    document.body.appendChild(ov);
+    const b = $('kl-salin');
+    b.onclick = () => navigator.clipboard.writeText(ringkasWA(k)).then(() => { b.textContent = '✓ Tersalin'; setTimeout(() => { b.textContent = 'Salin ringkasan untuk WA'; }, 1800); })
+      .catch(() => { b.textContent = 'Gagal menyalin'; });
+    document.addEventListener('keydown', escTutup);
+    b.focus();
+  };
+  function escTutup(e) { if (e.key === 'Escape') klTutupDetail(); }
+  window.klTutupDetail = function () { const o = $('kl-ov'); if (o) o.remove(); document.removeEventListener('keydown', escTutup); };
 
   window.klInit = function () { css(); render(); muat(); };
   window.klLini = function (l) { S.lini = l; render(); };
