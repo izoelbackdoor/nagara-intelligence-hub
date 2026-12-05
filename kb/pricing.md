@@ -20,15 +20,25 @@ ditampilkan di website. Semua angka adalah harga "mulai"; harga final selalu dar
 - Dashboard laporan Looker Studio: Rp 1.750.000 (1 dashboard, s.d. 10 grafik, 2 revisi) — coming soon, tawarkan dashboard web.
 - Dashboard web kustom (login, data langsung): mulai Rp 7.500.000.
 
-## Konten, medsos & SEO (bulanan, kontrak minimal 3 bulan) — COMING SOON, belum dijual
+## SEO (bulanan, kontrak minimal 3 bulan) — SIAP JUAL sejak 5 Des 2026
+Setelah 3 bulan, berhenti cukup dengan pemberitahuan 30 hari. Dibayar di muka per bulan.
+- SEO Lokal Rp 1.250.000 — untuk usaha berlokasi fisik: optimasi Google Business Profile, 4 posting GBP/bulan,
+  1 artikel/bulan (±800 kata), 5 kata kunci lokal, konsistensi NAP di 10 direktori, pantau ulasan, laporan bulanan.
+- SEO Growth Rp 2.900.000 — 10 kata kunci, audit teknis & on-page, optimasi 4 halaman/bulan, 4 artikel/bulan
+  (±1.000 kata), 5 backlink white-hat/bulan, GBP + 4 posting, laporan + sesi 30 menit.
+- SEO Pro Rp 5.500.000 — 25 kata kunci (multi-cabang), perbaikan teknis (Core Web Vitals, schema), optimasi
+  10 halaman/bulan, 8 artikel/bulan, outreach backlink 2–4/bulan, dashboard GA4/GSC, rapat strategi bulanan.
+- Tidak pernah menjanjikan peringkat #1 / posisi tertentu, tidak memakai backlink berbayar atau PBN.
+  Hasil awal umumnya 2–3 bulan (lokal) / 3–6 bulan (Growth).
+- Pasangan yang disarankan: Website Esensial/Bisnis → SEO Lokal; Website Bisnis/Pro → SEO Growth;
+  usaha multi-cabang → SEO Pro + Maintenance Professional. Audit digital → lanjut SEO Lokal/Growth.
+
+## Konten & medsos (bulanan, kontrak minimal 3 bulan) — COMING SOON, belum dijual
 Jangan tawarkan ke calon klien sampai status di katalog berubah jadi aktif; boleh dicatat sebagai minat.
 - Kelola Medsos Starter Rp 1.500.000 — 1 akun (IG, cross-post FB), 12 konten/bulan, caption, jadwal, laporan.
 - Kelola Medsos Growth Rp 2.750.000 — 2 platform, 20 konten (6 reels/video), balas komentar & DM jam kerja.
 - Kelola Medsos Pro Rp 4.500.000 — 3 platform, 30 konten (10 video), community management harian.
 - Kelola iklan Meta Rp 1.000.000/bulan (belum termasuk saldo iklan).
-- SEO Lokal Rp 1.250.000 — Google Business Profile + 4 posting GBP, 1 artikel, laporan.
-- SEO Growth Rp 2.900.000 — 10 kata kunci, 4 artikel, on-page, backlink direktori lokal.
-- SEO Pro Rp 5.500.000 — 25 kata kunci, 8 artikel, technical SEO, dashboard GA4/GSC.
 
 ## Konsultasi
 - Brief awal 30 menit: gratis.

@@ -58,6 +58,9 @@
     const baris = [[k.nama, harga, k.model, true]].concat(terkait.map((t) => [t.nama, t.harga_mulai, t.model, false]));
     const li = (arr) => (arr || []).map((x) => `<li>${esc(x)}</li>`).join('');
     const kv = [['Estimasi pengerjaan', d.estimasi], ['Yang perlu disiapkan', d.syarat], ['Pembayaran', d.pembayaran]].filter((x) => x[1] && x[1] !== '—');
+    // Layanan pendamping yang disarankan (opsional) — hanya yang siap jual dan bukan biaya berjalan wajib di atas.
+    const rek = (d.rekomendasi || []).map((kd) => katalog.find((x) => x.kode === kd))
+      .filter((x) => x && x.status === 'aktif' && !terkait.some((t) => t.kode === x.kode));
     return `<section class="hal">
       ${kop()}
       <div class="judul"><div class="lbl">Penawaran</div><h1>${esc(k.nama)}</h1>
@@ -69,12 +72,15 @@
         ${(d.termasuk || []).length ? `<div><h2>Yang Anda dapatkan</h2><ul class="ya">${li(d.termasuk)}</ul></div>` : ''}
         ${(d.tidak_termasuk || []).length ? `<div><h2>Belum termasuk</h2><ul class="tdk">${li(d.tidak_termasuk)}</ul></div>` : ''}
       </div>
+      ${(d.tahapan || []).length ? `<h2>Tahapan kerja</h2><ol class="tahap">${li(d.tahapan)}</ol>` : ''}
       <h2>Investasi</h2>
       <table class="inv"><thead><tr><th>Item</th><th>Jenis</th><th class="r">Harga</th></tr></thead><tbody>
         ${baris.map(([n, h, m, utama]) => `<tr${utama ? ' class="utama"' : ''}><td>${esc(n)}</td><td>${m === 'sekali' || m === 'khusus' ? 'Sekali bayar' : 'Berjalan'}</td>
           <td class="r">${h ? (utama && o.single && o.harga ? '' : 'mulai ') + rp(h) + (SATUAN[m] || '') : 'Sesuai penawaran'}</td></tr>`).join('')}
       </tbody></table>
       <div class="cat">${o.single && o.harga ? 'Harga paket di atas berlaku untuk ruang lingkup yang tercantum.' : 'Harga "mulai" adalah harga untuk ruang lingkup di atas.'} Harga final ditetapkan setelah kebutuhan dipastikan bersama dan dituangkan dalam kesepakatan tertulis.</div>
+      ${rek.length ? `<h2>Layanan pendamping yang disarankan <small>(opsional)</small></h2><table class="rek">${rek.map((x) => `<tr><td><b>${esc(x.nama)}</b>${x.deskripsi ? ` — ${esc(x.deskripsi)}` : ''}</td>
+        <td class="r">${x.harga_mulai ? 'mulai ' + rp(x.harga_mulai) + (SATUAN[x.model] || '') : 'Sesuai penawaran'}</td></tr>`).join('')}</table>` : ''}
       ${kv.length ? `<h2>Ketentuan</h2><table class="kv">${kv.map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>` : ''}
       <h2>Langkah berikutnya</h2>
       <ol class="langkah"><li>Konfirmasi paket & kebutuhan lewat WhatsApp ${WA_NADI}.</li><li>NADI mengirim tagihan DP; pembayaran bisa lewat QRIS, transfer bank (VA), atau e-wallet di klien.nagaraku.id.</li>
@@ -99,12 +105,12 @@
     .kontak{text-align:right;font-size:10px;color:#64748b;line-height:1.5}
     .judul .lbl{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ef4530}
     h1{font-family:Montserrat,system-ui,sans-serif;font-size:24px;margin:4px 0 8px;color:#070e1a}
-    .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:#64748b;margin-bottom:14px}
-    .lead{font-size:12.5px;line-height:1.55;background:#f8fafc;border-left:3px solid #ef4530;padding:8px 12px;margin:0 0 10px}
-    h2{font-family:Montserrat,system-ui,sans-serif;font-size:12.5px;margin:12px 0 5px;color:#070e1a;text-transform:uppercase;letter-spacing:.04em}
+    .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:#64748b;margin-bottom:11px}
+    .lead{font-size:12.5px;line-height:1.55;background:#f8fafc;border-left:3px solid #ef4530;padding:7px 12px;margin:0 0 8px}
+    h2{font-family:Montserrat,system-ui,sans-serif;font-size:12.5px;margin:10px 0 4px;color:#070e1a;text-transform:uppercase;letter-spacing:.04em}
     .kolom{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
     ul{margin:0;padding:0;list-style:none}
-    ul li{font-size:11.5px;line-height:1.45;padding:1.5px 0 1.5px 18px;position:relative}
+    ul li{font-size:11.5px;line-height:1.42;padding:1px 0 1px 18px;position:relative}
     ul.ya li::before{content:'✓';position:absolute;left:0;color:#15803d;font-weight:700}
     ul.tdk li{color:#475569}ul.tdk li::before{content:'–';position:absolute;left:3px;color:#94a3b8}
     table{width:100%;border-collapse:collapse;font-size:12px}
@@ -112,11 +118,14 @@
     .inv td{padding:6px 10px;border-bottom:1px solid #e5e7eb}
     .inv tr.utama td{font-weight:700}
     .r{text-align:right;white-space:nowrap}
-    .kv td{padding:5px 0;vertical-align:top;border-bottom:1px solid #f1f5f9}.kv td:first-child{width:150px;color:#64748b}
+    .kv td{padding:4px 0;vertical-align:top;border-bottom:1px solid #f1f5f9}.kv td:first-child{width:150px;color:#64748b}
     .cat{font-size:10.5px;color:#64748b;margin-top:6px;line-height:1.5}
+    .tahap{margin:0;padding-left:18px;font-size:11.5px;line-height:1.45;columns:2;column-gap:22px}.tahap li{break-inside:avoid;padding:1px 0}
+    h2 small{font-size:10px;font-weight:500;text-transform:none;letter-spacing:0;color:#64748b}
+    .rek td{padding:3px 0;font-size:11px;line-height:1.35;border-bottom:1px solid #f1f5f9;vertical-align:top;color:#334155}.rek td.r{padding-left:12px;font-weight:600;color:#070e1a}
     .langkah{margin:0;padding-left:18px;font-size:11.5px;line-height:1.5}
     .peringatan{background:#fff4e0;color:#8a5a00;padding:8px 12px;font-size:12px;margin-bottom:12px}
-    .ttd{margin-top:16px;font-size:12px;line-height:1.5}.ttd .sp{height:40px}
+    .ttd{margin-top:12px;font-size:12px;line-height:1.5}.ttd .sp{height:34px}
     footer{position:absolute;left:18mm;right:18mm;bottom:10mm;font-size:9.5px;color:#94a3b8;border-top:1px solid #e5e7eb;padding-top:6px}
     .surat p{font-size:12.5px;line-height:1.7;margin:0 0 10px;text-align:justify}
     .surat .meta2{display:flex;justify-content:space-between;font-size:12px;margin-bottom:16px}

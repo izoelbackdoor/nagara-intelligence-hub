@@ -68,6 +68,7 @@
     .kl-md ul{margin:0;padding:0;list-style:none}.kl-md li{font-size:13px;line-height:1.5;padding:3px 0 3px 22px;position:relative}
     .kl-md li.y::before{content:'✓';position:absolute;left:2px;color:#17663a;font-weight:700}
     .kl-md li.n::before{content:'✕';position:absolute;left:3px;color:#b42318}
+    .kl-md ol.th li{padding:2px 0 2px 2px}
     .kl-md .kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:13px;margin-top:4px}.kl-md .kv span:nth-child(odd){color:var(--sand-text2)}
     .kl-md .nt{background:#fff1e0;color:#7a3d00;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-top:12px}
     .kl-md .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
@@ -202,6 +203,7 @@
     return [`*${k.nama}* — ${harga}`, d.cocok_untuk ? `Cocok untuk: ${d.cocok_untuk}` : '',
       (d.termasuk || []).length ? 'Termasuk:\n' + d.termasuk.map((x) => '• ' + x).join('\n') : '',
       (d.tidak_termasuk || []).length ? 'Belum termasuk:\n' + d.tidak_termasuk.map((x) => '• ' + x).join('\n') : '',
+      (d.tahapan || []).length ? 'Tahapan kerja:\n' + d.tahapan.map((x, i) => `${i + 1}. ${x}`).join('\n') : '',
       d.estimasi && d.estimasi !== '—' ? `Estimasi: ${d.estimasi}` : '', d.pembayaran && d.pembayaran !== '—' ? `Pembayaran: ${d.pembayaran}` : '',
       'Harga final mengikuti penawaran tertulis setelah kebutuhan jelas.'].filter(Boolean).join('\n\n');
   }
@@ -211,6 +213,7 @@
     const LBL = { aktif: 'Siap jual', akan_datang: 'Coming soon', ide: 'Ide' };
     const li = (arr, c) => (arr || []).map((x) => `<li class="${c}">${esc(x)}</li>`).join('');
     const kv = [['Estimasi', d.estimasi], ['Syarat dari klien', d.syarat], ['Pembayaran', d.pembayaran]].filter((x) => x[1] && x[1] !== '—');
+    const rek = (d.rekomendasi || []).map((kd) => (S.d.katalog || []).find((x) => x.kode === kd)).filter((x) => x && x.status === 'aktif');
     const ov = document.createElement('div'); ov.className = 'kl-ov'; ov.id = 'kl-ov';
     ov.innerHTML = `<div class="kl-md" role="dialog" aria-modal="true" aria-label="Detail ${esc(k.nama)}">
       <span class="kl-badge ${k.status}" style="position:static">${LBL[k.status] || k.status}</span>
@@ -220,7 +223,9 @@
       ${d.cocok_untuk ? `<div style="font-size:13.5px;line-height:1.55">${esc(d.cocok_untuk)}</div>` : ''}
       ${(d.termasuk || []).length ? `<h5>Yang didapat</h5><ul>${li(d.termasuk, 'y')}</ul>` : ''}
       ${(d.tidak_termasuk || []).length ? `<h5>Belum termasuk</h5><ul>${li(d.tidak_termasuk, 'n')}</ul>` : ''}
+      ${(d.tahapan || []).length ? `<h5>Tahapan kerja</h5><ol class="th" style="margin:0;padding-left:20px">${(d.tahapan || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
       ${kv.length ? `<h5>Ketentuan</h5><div class="kv">${kv.map(([a, b]) => `<span>${a}</span><span>${esc(b)}</span>`).join('')}</div>` : ''}
+      ${rek.length ? `<h5>Layanan pendamping yang disarankan</h5><div style="display:flex;flex-wrap:wrap;gap:6px">${rek.map((x) => `<button class="kl-btn" onclick="klTutupDetail();klDetail('${x.kode}')">${esc(x.nama)} · ${x.harga_mulai ? rp(x.harga_mulai) + (x.model === 'bulanan' || x.model === 'langganan' ? '/bln' : '') : 'khusus'}</button>`).join('')}</div>` : ''}
       ${d.catatan ? `<div class="nt">${esc(d.catatan)}</div>` : ''}
       ${!d.cocok_untuk && !(d.termasuk || []).length ? '<div class="kl-sub" style="margin-top:12px">Detail layanan belum diisi.</div>' : ''}
       <div id="kl-pnw"></div>
