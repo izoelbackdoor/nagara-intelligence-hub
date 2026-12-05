@@ -1642,6 +1642,12 @@
       <div class="vo-wrap"><iframe id="vo-frame" title="Virtual Office NGI" allow="fullscreen"></iframe></div>
     </div>
 
+    <!-- ─── Page: Langganan & kuota (js/langganan-ui.js) ─── -->
+    <div id="page-langganan" class="page-section"></div>
+
+    <!-- ─── Page: Klien & layanan (js/klien-ui.js) ─── -->
+    <div id="page-klien-layanan" class="page-section"></div>
+
     <!-- ─── Page: Inbox WA NADI (js/inbox-wa.js) ─── -->
     <div id="page-inbox-wa" class="page-section"></div>
 
@@ -5534,6 +5540,8 @@
   <script src="/js/iklan-ui.js"></script>
   <script src="/js/sumber-ui.js"></script>
   <script src="/js/inbox-wa.js"></script>
+  <script src="/js/klien-ui.js"></script>
+  <script src="/js/langganan-ui.js"></script>
 <script>
   // ── Auth (server-side: /api/auth/*, kredensial hanya di env Vercel) ──
   function enterDashboard() {
@@ -5621,9 +5629,9 @@
   // Id halaman tetap sama, jadi link lama (#konten, #outreach-nadi, showPage('penawaran')) tetap jalan.
   // Tim baru: tambah halaman ke grup yang sesuai, jangan buat menu samping baru untuk hal yang sama.
   const MENU_GROUPS = [
-    { key: 'ngi',    pages: [['overview', 'Ringkasan'], ['portfolio', 'Portfolio produk'], ['business-unit', 'Per business unit'], ['legal-compliance', 'Lisensi & UU PDP']] },
+    { key: 'ngi',    pages: [['overview', 'Ringkasan'], ['portfolio', 'Portfolio produk'], ['business-unit', 'Per business unit'], ['legal-compliance', 'Lisensi & UU PDP'], ['langganan', 'Langganan & kuota']] },
     { key: 'kantor', pages: [['ai-orchestration', 'Daftar agen & log']] },  // Kantor visual (virtual-office) disembunyikan 5 Des 2026
-    { key: 'sales',  pages: [['inbox-wa', 'Inbox WA'], ['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & calon klien'], ['penawaran', 'Penawaran & kalkulator']] },
+    { key: 'sales',  pages: [['inbox-wa', 'Inbox WA'], ['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & calon klien'], ['penawaran', 'Penawaran & kalkulator'], ['klien-layanan', 'Klien & layanan']] },
     { key: 'konten', pages: [['konten', 'Konten NADI'], ['marketing-content', 'Iklan Meta & 11 Page FB'], ['sumber-klien', 'Sumber klien']] },
   ];
   function ccRenderSubnav(name) {
@@ -5639,6 +5647,8 @@
   }
 
   const PAGE_META = {
+    'langganan':         { title: 'Langganan & kuota',      sub: 'Alat & layanan yang dipakai NGI: paket, kuota sisa, kedaluwarsa, peringatan' },
+    'klien-layanan':     { title: 'Klien & layanan',        sub: 'Katalog jasa NADI, layanan per klien, tagihan & portal klien.nagaraku.id' },
     'inbox-wa':          { title: 'Inbox WA NADI',          sub: 'Semua WhatsApp ke nomor NADI — dibalas Nara otomatis, ambil alih kapan saja' },
     'produksi':          { title: 'Tim Produksi',           sub: 'Studio NADI — dari Deal & DP sampai UAT dan serah terima: alur, anggota tim, proyek & hasil kerja' },
     'hari-ini':          { title: 'Hari Ini',               sub: 'Semua yang menunggu keputusan Anda dari semua tim, biaya token, masalah, meeting & proyek' },
@@ -5698,6 +5708,8 @@
     if (name === 'ai-orchestration') aioRenderTable();
     if (name === 'virtual-office') { const f = document.getElementById('vo-frame'); if (f && !f.getAttribute('src')) f.src = '/office/'; }
     if (name === 'crm-pipeline') crmRender();
+    if (name === 'klien-layanan' && typeof klInit === 'function') klInit();
+    if (name === 'langganan' && typeof lgInit === 'function') lgInit();
     if (name === 'inbox-wa') { if (typeof ibxInit === 'function') ibxInit(); }
     else if (typeof ibxStop === 'function') ibxStop();
     if (name === 'produksi') prInit();

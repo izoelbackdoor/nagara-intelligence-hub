@@ -1,33 +1,55 @@
 # Harga NADI (Nagara Digital Lab Indonesia)
 
-Sumber angka: Kalkulator Penawaran di Command Center (js/quote-calc.js). Harga final setiap proyek
-selalu dari penawaran tertulis; angka di bawah hanya acuan "mulai dari". Sama dengan nagaraku.id.
+Pedoman per 5 Des 2026 (sama dengan katalog `nadi_layanan` di database Command Center). Harga tidak
+ditampilkan di website. Semua angka adalah harga "mulai"; harga final selalu dari penawaran tertulis.
 
-## Website
-- Mulai dari Rp 12 juta (biaya bangun sekali), untuk ±5 halaman responsif, desain template premium
-  yang disesuaikan dengan brand, setup domain/hosting/SSL, input konten awal, dan 3 putaran revisi.
-- Paket penawaran: Growth Rp 12 juta, Enterprise Rp 20 juta; di atas itu Custom sesuai ruang lingkup.
-- Tambahan dihitung sesuai kebutuhan: desain custom dari nol, SEO dasar, integrasi WhatsApp,
-  formulir lead, Google Analytics/Meta Pixel, pelatihan, toko online, booking, katalog, login,
-  dashboard laporan, multi-bahasa, blog, pembayaran online (Midtrans).
-- Estimasi pengerjaan website standar ±2 minggu setelah materi lengkap; proyek dengan fitur
-  tambahan/integrasi lebih lama dan disebutkan di penawaran.
+## Website (sekali bayar)
+- Esensial Rp 4.000.000 — s.d. 5 halaman, 1 fitur sederhana (katalog / booking ke WA), SEO dasar,
+  2 revisi, 1 sesi pelatihan, garansi bug 30 hari, 14 hari kerja. Belum termasuk payment gateway.
+- Bisnis Rp 7.500.000 (paket yang didorong) — s.d. 10 halaman, CMS + blog, SEO per halaman + Google
+  Business Profile/Analytics/Search Console, copywriting 5 halaman, 3 revisi, Maintenance Basic 3 bulan, ±3 minggu.
+- Pro Rp 12.000.000 — s.d. 20 halaman dua bahasa, booking berjadwal, admin panel, payment gateway,
+  copywriting semua halaman, 5 revisi, Maintenance Standard 3 bulan, ±4–5 minggu.
+
+## Sistem, otomasi & data (sekali bayar)
+- Sistem informasi / aplikasi bisnis kustom: mulai Rp 15.000.000 (3–5 modul, login multi-peran);
+  sistem menengah umumnya Rp 30–75 juta, sesuai ruang lingkup.
+- Chatbot WhatsApp AI: setup Rp 2.000.000 + kelola Rp 300.000/bulan. Belum termasuk biaya
+  Fonnte/Meta dan pemakaian AI.
+- Otomasi alur kerja & integrasi (n8n/API): mulai Rp 3.500.000 per alur.
+- Dashboard laporan Looker Studio: Rp 1.750.000 (1 dashboard, s.d. 10 grafik, 2 revisi) — coming soon, tawarkan dashboard web.
+- Dashboard web kustom (login, data langsung): mulai Rp 7.500.000.
+
+## Konten, medsos & SEO (bulanan, kontrak minimal 3 bulan) — COMING SOON, belum dijual
+Jangan tawarkan ke calon klien sampai status di katalog berubah jadi aktif; boleh dicatat sebagai minat.
+- Kelola Medsos Starter Rp 1.500.000 — 1 akun (IG, cross-post FB), 12 konten/bulan, caption, jadwal, laporan.
+- Kelola Medsos Growth Rp 2.750.000 — 2 platform, 20 konten (6 reels/video), balas komentar & DM jam kerja.
+- Kelola Medsos Pro Rp 4.500.000 — 3 platform, 30 konten (10 video), community management harian.
+- Kelola iklan Meta Rp 1.000.000/bulan (belum termasuk saldo iklan).
+- SEO Lokal Rp 1.250.000 — Google Business Profile + 4 posting GBP, 1 artikel, laporan.
+- SEO Growth Rp 2.900.000 — 10 kata kunci, 4 artikel, on-page, backlink direktori lokal.
+- SEO Pro Rp 5.500.000 — 25 kata kunci, 8 artikel, technical SEO, dashboard GA4/GSC.
+
+## Konsultasi
+- Brief awal 30 menit: gratis.
+- Konsultasi IT Rp 350.000 per sesi 60 menit (online).
+- Audit digital usaha Rp 750.000 (website, medsos, Google Business Profile + rekomendasi tertulis).
+- Pendampingan digital Rp 1.250.000/bulan (4 sesi + tanya jawab WA jam kerja).
 
 ## Biaya berjalan
-- Hosting & pemeliharaan mulai Rp 490.000/bulan (server shared). VPS/dedicated lebih tinggi.
-- Domain Rp 280.000/tahun.
-
-## Digitalisasi proses (CRM, otomatisasi, dashboard, integrasi API)
-- Harga custom sesuai ruang lingkup, lewat brief dan penawaran tertulis.
+- Layanan bulanan (domain, hosting, SSL) mulai Rp 400.000/bulan, untuk semua paket website.
+- Maintenance Basic Rp 300.000 · Standard Rp 500.000 · Professional Rp 1.000.000 per bulan.
 
 ## Pembayaran
-- 50% di muka saat persetujuan, 50% saat siap live (kecuali disepakati lain di penawaran).
+- DP 50% saat persetujuan, pelunasan 50% saat siap live (kecuali disepakati lain di penawaran).
+- Layanan bulanan dibayar di muka per bulan. Pembayaran lewat portal klien (klien.nagaraku.id, Midtrans) atau transfer.
 - Penawaran berlaku 14 hari.
 
 ## Nagara EduKit (SaaS)
-- Trial gratis 14 hari; Per Pelatihan Rp 750.000 (aktif 30 hari); Basic Rp 499.000/bulan;
+- Trial gratis 14 hari; Per Diklat Rp 750.000 (100 peserta, 30 hari); Basic Rp 499.000/bulan;
   Professional Rp 1.490.000/bulan; Agency mulai Rp 25 juta/tahun. Detail: edukit.nagaraku.id.
 
 ## Aturan
 - Jangan menyebut diskon, trial, atau bonus yang tidak tertulis di sini.
 - Jangan menjanjikan harga pasti sebelum ruang lingkup jelas; arahkan ke brief/konsultasi.
+- Portofolio di website adalah contoh (dummy) — jangan disebut sebagai klien.

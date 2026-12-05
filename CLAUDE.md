@@ -67,9 +67,9 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 | Menu samping | Halaman (tab di atas halaman) |
 |---|---|
 | Hari Ini | `hari-ini` — semua keputusan dari semua tim |
-| Overview NGI | `overview` Ringkasan · `portfolio` Portfolio produk · `business-unit` Per business unit · `legal-compliance` Lisensi & UU PDP |
+| Overview NGI | `overview` Ringkasan · `portfolio` Portfolio produk · `business-unit` Per business unit · `legal-compliance` Lisensi & UU PDP · `langganan` Langganan & kuota |
 | Kantor AI | `ai-orchestration` Daftar agen & log (Kantor visual `virtual-office` disembunyikan 5 Des 2026; file `office/` tetap ada, link lama dialihkan) |
-| Sales NADI | `inbox-wa` Inbox WA (halaman pembuka menu) · `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & calon klien · `penawaran` Penawaran & kalkulator |
+| Sales NADI | `inbox-wa` Inbox WA (halaman pembuka menu) · `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & calon klien · `penawaran` Penawaran & kalkulator · `klien-layanan` Klien & layanan |
 | Tim Produksi | `produksi` |
 | Studio Desain | `desain` |
 | Konten & Marketing | `konten` Konten NADI · `marketing-content` Iklan Meta & 11 Page FB |
@@ -136,6 +136,20 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 - Nara **tidak** membalas: saklar global/chat mati, sedang dijeda, STOP, `jangan_hubungi`, klien dengan tiket helpdesk terbuka, nomor admin (`NARA_ADMIN_WA`). Balasan manual pemilik → Nara diam `jeda_jam` di chat itu. Serah terima → jeda + tanda "Perlu Anda" + WA ke admin. Nara gagal → tanda "Perlu Anda" + WA ke admin.
 - **Pengecualian tertulis** dari prinsip "tidak ada pesan tanpa persetujuan": Nara hanya MEMBALAS orang yang lebih dulu menghubungi nomor NADI (keputusan pemilik 5 Des 2026), bisa dimatikan global/per chat. Outreach tetap lewat antrean persetujuan.
 - Batasan: balasan yang Anda ketik langsung di aplikasi WhatsApp HP tidak tercatat (Fonnte tidak mengirim pesan keluar ke webhook) — balas dari Inbox WA agar terdokumentasi dan Nara ikut diam.
+
+## Klien & layanan + portal klien (js/klien-ui.js) — 5 Des 2026
+
+- Katalog jasa NADI = tabel `nadi_layanan` (lini `studio` = jasa agensi, `platform` = SaaS; `status` aktif = **siap jual**, `akan_datang` = **coming soon**, `ide`). Harga "mulai" hasil riset pasar 5 Des 2026; sama dengan `kb/pricing.md` — ubah keduanya bersamaan. Medsos, iklan Meta, SEO, dashboard Looker = coming soon (jangan ditawarkan).
+- Layanan per klien `klien_layanan` (wa, layanan_kode, status penawaran/aktif/selesai/berhenti, nilai, mulai, berakhir). Performa per layanan: RPC `hub_layanan_performa()` (klien aktif, MRR, nilai kontrak, lunas, piutang — dari `klien_tagihan` yang terhubung `layanan_id`).
+- Tagihan `klien_tagihan` (dp/pelunasan/bulanan/lain; nomor `INV-YYMM-0001`). Dibuat pemilik di tab ini (opsi kirim WA = klik pemilik). Lunas (Midtrans atau "Tandai lunas") → `klien_efek_lunas`: event + Telegram; **DP proyek lunas → `prod_aksi` approval `dp` otomatis disetujui** (produksi mulai).
+- Portal klien **klien.nagaraku.id** dijalankan repo `nadi-international` (`api/klien.js` + `klien/index.html`), memakai DB ini lewat fungsi `klien_*` (service role saja). Login OTP WA (kode di-HMAC, 3/15 menit, 5 percobaan), cookie HMAC 30 hari dicek ulang `klien_sesi_sah` (blokir akun = naikkan `sesi_versi`). Yang boleh login: nomor dengan proyek, penawaran terkirim, brief berstatus penawaran, tagihan, atau layanan (`klien_boleh_login`).
+- API: `GET/POST /api/office/klien` (RPC `hub_klien`, `hub_klien_aksi`). Migrasi `20261205_portal_klien.sql`.
+
+## Langganan & kuota (js/langganan-ui.js)
+
+- Tabel `ngi_langganan`: alat pihak ketiga (Fonnte, Anthropic, Vercel, Supabase, domain, Midtrans, VPS, Higgsfield, ElevenLabs, …) — paket, biaya, kuota sisa/total, ambang, kedaluwarsa. Peringatan: kedaluwarsa, ≤14 hari, kuota ≤ ambang, Fonnte terputus.
+- **Fonnte dicek otomatis** (`POST https://api.fonnte.com/device` dengan `FONNTE_TOKEN`) saat halaman dibuka bila cek terakhir > 30 menit, atau tombol "Cek sekarang" → `ngi_langganan_auto('fonnte')`. Lainnya manual (saldo Anthropic/Vercel/Supabase tidak terbaca tanpa token admin). Biaya AI karyawan dari `office_costs`.
+- API: `GET /api/office/langganan[?cek=1]`, `POST /api/office/langganan` (RPC `hub_langganan`, `hub_langganan_simpan`).
 
 ## WhatsApp
 
