@@ -1,4 +1,4 @@
-// api/inbox/webhook-wa.js — terima pesan masuk dari Fonnte, simpan ke Airtable
+// api/inbox/webhook-wa.js — terima pesan masuk dari Fonnte → Inbox WA (Supabase) + Nara; salinan opsional ke Airtable
 const https = require('https')
 
 function httpsPost(hostname, path, headers, body) {
@@ -21,27 +21,41 @@ function httpsPost(hostname, path, headers, body) {
   })
 }
 
+// Webhook Fonnte nomor NADI → Inbox WA Command Center (+ Nara). Opsional:
+//   WA_WEBHOOK_SECRET : jika di-set, URL webhook di Fonnte wajib ?k=<secret>
+//   WA_FORWARD_URL    : salinan payload mentah diteruskan ke URL ini (mis. webhook n8n lama)
 module.exports = async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*')
   if (req.method === 'GET') {
     // Health check / Fonnte verification
     return res.status(200).json({ status: 'ok', service: 'nagara-wa-webhook' })
   }
   if (req.method !== 'POST') return res.status(405).end()
+  const rahasia = process.env.WA_WEBHOOK_SECRET || ''
+  if (rahasia && !require('../../lib/session').safeEqual(String(req.query?.k || ''), rahasia)) return res.status(401).json({ status: 'unauthorized' })
 
   try {
-    const body = req.body || {}
-    console.log('[webhook-wa] incoming:', JSON.stringify(body))
+    let body = req.body || {}
+    if (typeof body === 'string') { try { body = JSON.parse(body) } catch { body = Object.fromEntries(new URLSearchParams(body)) } }
+
+    // Salinan ke sistem lama (n8n) — tidak boleh menahan/menggagalkan webhook ini.
+    if (process.env.WA_FORWARD_URL) {
+      try { await fetch(process.env.WA_FORWARD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(4000) }) }
+      catch (e) { console.error('[webhook-wa] forward gagal:', e.message) }
+    }
 
     // Fonnte webhook payload fields
-    const sender  = body.sender  || body.from || ''
-    const message = body.message || body.text || body.pesan || ''
-    const name    = body.name    || body.pushname || sender
-    const device  = body.device  || ''
+    const sender  = String(body.sender || body.from || '')
+    const name    = String(body.name || body.pushname || '').slice(0, 80)
+    const device  = String(body.device || '')
+    const fileUrl = String(body.url || '')
+    const fileName = String(body.filename || '')
+    let message   = String(body.message || body.text || body.pesan || '').trim()
 
-    if (!sender || !message) {
-      return res.status(200).json({ status: 'ignored', reason: 'no sender or message' })
+    if (!sender || /@g\.us|status@broadcast/.test(sender) || body.isgroup === true || body.member) {
+      return res.status(200).json({ status: 'ignored', reason: 'grup/status/tanpa pengirim' })
     }
+    if (!message && (fileUrl || fileName)) message = `[lampiran${fileName ? ': ' + fileName : ''}]`
+    if (!message) return res.status(200).json({ status: 'ignored', reason: 'pesan kosong' })
 
     // Normalize nomor: pastikan format 628x
     const noWA = sender.replace(/[^0-9]/g, '').replace(/^0/, '62')
@@ -51,37 +65,38 @@ module.exports = async (req, res) => {
     const CONVOS         = process.env.AIRTABLE_CONVERSATIONS_TABLE || ''
 
     if (BASE_ID && CONVOS && AIRTABLE_TOKEN) {
-      const atRes = await httpsPost(
-        'api.airtable.com',
-        `/v0/${BASE_ID}/${CONVOS}`,
-        { 'Authorization': `Bearer ${AIRTABLE_TOKEN}`, 'Content-Type': 'application/json' },
-        {
-          records: [{
-            fields: {
-              'ID Percakapan': `${noWA}-${Date.now()}`,
-              'Nama Kontak': name || noWA,
-              'No WA': noWA,
-              'Tanggal': new Date().toISOString(),
-              'Channel': 'WA',
-              'Arah': 'Masuk',
-              'Isi Pesan': message,
-              'Status Kirim': 'Diterima',
-            }
-          }],
-          typecast: true
-        }
-      )
-      if (atRes.status !== 200) {
-        console.error('[webhook-wa] airtable error:', atRes.status, JSON.stringify(atRes.body))
-      } else {
-        console.log('[webhook-wa] saved, id:', atRes.body?.records?.[0]?.id, 'from:', noWA)
-      }
+      try {
+        const atRes = await httpsPost(
+          'api.airtable.com',
+          `/v0/${BASE_ID}/${CONVOS}`,
+          { 'Authorization': `Bearer ${AIRTABLE_TOKEN}`, 'Content-Type': 'application/json' },
+          { records: [{ fields: {
+            'ID Percakapan': `${noWA}-${Date.now()}`, 'Nama Kontak': name || noWA, 'No WA': noWA,
+            'Tanggal': new Date().toISOString(), 'Channel': 'WA', 'Arah': 'Masuk', 'Isi Pesan': message, 'Status Kirim': 'Diterima',
+          } }], typecast: true }
+        )
+        if (atRes.status !== 200) console.error('[webhook-wa] airtable error:', atRes.status)
+      } catch (e) { console.error('[webhook-wa] airtable error:', e.message) }
     }
 
-    // Teruskan ke CRM Command Center: riwayat percakapan, status "membalas", STOP → jangan hubungi
+    // Inbox WA Command Center: simpan semua pesan (crm_messages), CRM/helpdesk, lalu Nara.
     if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      try { await require('../../lib/inbound').handleInbound({ wa: noWA, text: message, channel: 'fonnte', meta: { source: 'fonnte', device } }) }
-      catch (e) { console.error('[webhook-wa] crm error:', e.message) }
+      const { sb } = require('../../lib/supabase')
+      const inboxid = String(body.inboxid || body.id || '').slice(0, 80)
+      if (inboxid) {
+        const dup = await sb(`crm_messages?select=id&meta->>inboxid=eq.${encodeURIComponent(inboxid)}&limit=1`).catch(() => [])
+        if (dup && dup.length) return res.status(200).json({ status: 'duplikat' })
+      }
+      const meta = { source: 'fonnte', device, nama: name || undefined, inboxid: inboxid || undefined, url: fileUrl || undefined }
+      let r = null
+      try { r = await require('../../lib/inbound').handleInbound({ wa: noWA, text: message, channel: 'fonnte', meta }) }
+      catch (e) { console.error('[webhook-wa] crm error:', e.message); return res.status(200).json({ status: 'error', message: 'gagal simpan' }) }
+      if (r && r.ok) {
+        try {
+          const n = await require('../../lib/nara-inbox').prosesNara({ wa: noWA, nama: name, text: message, lead_id: r.lead_id, ticket: r.ticket })
+          return res.status(200).json({ status: 'ok', nara: n })
+        } catch (e) { console.error('[webhook-wa] nara error:', e.message) }
+      }
     }
 
     return res.status(200).json({ status: 'ok' })

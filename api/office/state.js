@@ -25,6 +25,7 @@ const { handleInbound, logOutbound } = require('../../lib/inbound');
 const sales = require('../../lib/sales');
 const hd = require('../../lib/helpdesk');
 const nadi = require('../../lib/nadi-progress');
+const narainbox = require('../../lib/nara-inbox');
 
 const LEVELS = ['info', 'teknis', 'peringatan', 'bahaya'];
 const clip = (s, n) => String(s ?? '').slice(0, n);
@@ -403,6 +404,27 @@ async function readConversations(req, res) {
   });
 }
 
+// ── Inbox WA NADI (+ Nara) — js/inbox-wa.js ──
+async function waInbox(req, res) {
+  const q = req.query || {};
+  if (q.wa) {
+    const wa = normWa(q.wa);
+    if (!wa) return sendJson(res, 400, { error: 'Nomor tidak valid' });
+    return sendJson(res, 200, await rpc('hub_wa_thread', { p_wa: wa }));
+  }
+  return sendJson(res, 200, await rpc('hub_wa_inbox', { p_cari: clip(q.cari || '', 60) || null, p_limit: 200 }));
+}
+async function waInboxAksi(b, res) {
+  try {
+    if (b.op === 'kirim') return sendJson(res, 200, await narainbox.kirimManual(b.wa, b.pesan));
+    if (b.op === 'chat') return sendJson(res, 200, await narainbox.aturChat(b.wa, String(b.aksi || '')));
+    if (b.op === 'setelan') return sendJson(res, 200, { ok: true, setelan: await narainbox.simpanSetelan(b.setelan || {}) });
+    return sendJson(res, 400, { error: 'op tidak dikenal' });
+  } catch (e) {
+    return sendJson(res, e.status || 500, { error: e.message });
+  }
+}
+
 async function waInbound(req, body, res) {
   const token = process.env.WA_INBOUND_TOKEN || process.env.OFFICE_INGEST_TOKEN || '';
   const got = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -431,6 +453,8 @@ module.exports = async (req, res) => {
     if (action === 'leads-sync' && req.method === 'POST') return await syncLeads(body || {}, res);
     if (action === 'lead' && req.method === 'POST') return await updateLead(body || {}, res);
     if (action === 'conversations' && req.method === 'GET') return await readConversations(req, res);
+    if (action === 'wa-inbox' && req.method === 'GET') return await waInbox(req, res);           // Inbox WA (daftar / satu chat)
+    if (action === 'wa-inbox' && req.method === 'POST') return await waInboxAksi(body || {}, res);  // kirim · saklar Nara · dibaca · setelan
     if (action === 'approval' && req.method === 'POST') return await decideApproval(body || {}, res);
     if (action === 'hari-ini' && req.method === 'GET') return sendJson(res, 200, await rpc('hub_hari_ini'));
     if (action === 'putuskan' && req.method === 'POST') return await putuskan(body || {}, res);

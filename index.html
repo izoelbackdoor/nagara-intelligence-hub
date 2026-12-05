@@ -1281,7 +1281,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><rect x="9" y="12" width="6" height="9"/></svg>
         Kantor AI
       </button>
-      <button class="nav-item" id="nav-g-sales" onclick="showPage('outreach-nadi')">
+      <button class="nav-item" id="nav-g-sales" onclick="showPage('inbox-wa')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
         Sales NADI
       </button>
@@ -1642,47 +1642,16 @@
       <div class="vo-wrap"><iframe id="vo-frame" title="Virtual Office NGI" allow="fullscreen"></iframe></div>
     </div>
 
+    <!-- ─── Page: Inbox WA NADI (js/inbox-wa.js) ─── -->
+    <div id="page-inbox-wa" class="page-section"></div>
+
     <!-- ─── Page: CRM & Pipeline ─── -->
     <div id="page-crm-pipeline" class="page-section">
       <div class="crm-views">
         <button class="crm-view-btn active" data-view="leads" onclick="crmSetView(this)">Calon klien &amp; outreach</button>
-        <button class="crm-view-btn" data-view="convo" onclick="crmSetView(this)">Percakapan WA <span id="crm-convo-badge" class="crm-badge" style="display:none"></span></button>
+        <button class="crm-view-btn" onclick="showPage('inbox-wa')">Inbox WA ↗ <span id="crm-convo-badge" class="crm-badge" style="display:none"></span></button>
       </div>
-      <div id="crm-view-convo" style="display:none">
-        <div class="wa-lanes" id="wa-lanes"></div>
-        <div class="aio-actions" style="margin-top:1rem">
-          <span class="crm-sub" id="wa-note"></span>
-          <span style="flex:1"></span>
-          <button class="crm-btn-ghost" id="wa-demo-btn" onclick="waToggleDemo()">Tampilkan contoh percakapan</button>
-          <button class="crm-btn-ghost" onclick="waLoad()">⟳ Muat ulang</button>
-        </div>
-        <div id="wa-demo-banner" class="aio-mock-banner" style="display:none">CONTOH — percakapan di bawah ini ilustrasi untuk membayangkan alurnya, bukan data asli. Klik “Sembunyikan contoh” untuk kembali ke data asli.</div>
-        <div class="wa-inbox">
-          <div class="wa-list">
-            <div class="wa-filters" id="wa-filters"></div>
-            <div id="wa-list-body"></div>
-          </div>
-          <div class="wa-thread" id="wa-thread"></div>
-        </div>
-        <div class="wa-bottom">
-          <div class="wa-card">
-            <h3 class="aio-h">Menyambungkan wacrm (WhatsApp Cloud API)</h3>
-            <ol class="wa-steps">
-              <li><b>Verifikasi Meta Business</b> untuk Nagara Digital Indonesia (dokumen usaha) di business.facebook.com.</li>
-              <li><b>Siapkan nomor baru khusus API</b> — nomor ini tidak bisa dipakai di aplikasi WhatsApp biasa. Jangan pakai nomor Fonnte.</li>
-              <li><b>Buat app WhatsApp di Meta for Developers</b>, ambil Phone Number ID &amp; token permanen (System User).</li>
-              <li><b>Deploy wacrm</b> (fork, Supabase terpisah, Vercel) lalu isi kredensial Meta di pengaturannya.</li>
-              <li><b>Buat template pesan</b> (kategori utility/marketing) untuk follow-up di luar jendela 24 jam, tunggu disetujui Meta.</li>
-              <li><b>Sambungkan ke dashboard:</b> set <code>WACRM_URL</code> di Vercel, lalu buat automasi di wacrm “pesan masuk → webhook” ke <code>/api/office/wa-inbound</code> dengan token.</li>
-              <li><b>Arahkan iklan Meta NADI</b> (klik-ke-WhatsApp) ke nomor Cloud API ini.</li>
-            </ol>
-          </div>
-          <div class="wa-card">
-            <h3 class="aio-h">Pesan dari nomor yang belum ada di CRM</h3>
-            <div id="wa-unmatched" class="crm-sub">Memuat…</div>
-          </div>
-        </div>
-      </div>
+      <div id="crm-view-convo" style="display:none"></div><!-- Percakapan WA lama dipindah ke halaman Inbox WA (5 Des 2026) -->
       <div id="crm-view-leads">
       <div class="crm-tabs" id="crm-tabs">
         <button class="vo-btn active" data-product="nadi" onclick="crmSetProduct(this)">NADI · UMKM</button>
@@ -5564,6 +5533,7 @@
   <script src="/js/desain-ui.js"></script>
   <script src="/js/iklan-ui.js"></script>
   <script src="/js/sumber-ui.js"></script>
+  <script src="/js/inbox-wa.js"></script>
 <script>
   // ── Auth (server-side: /api/auth/*, kredensial hanya di env Vercel) ──
   function enterDashboard() {
@@ -5653,7 +5623,7 @@
   const MENU_GROUPS = [
     { key: 'ngi',    pages: [['overview', 'Ringkasan'], ['portfolio', 'Portfolio produk'], ['business-unit', 'Per business unit'], ['legal-compliance', 'Lisensi & UU PDP']] },
     { key: 'kantor', pages: [['ai-orchestration', 'Daftar agen & log']] },  // Kantor visual (virtual-office) disembunyikan 5 Des 2026
-    { key: 'sales',  pages: [['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & percakapan WA'], ['penawaran', 'Penawaran & kalkulator']] },
+    { key: 'sales',  pages: [['inbox-wa', 'Inbox WA'], ['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & calon klien'], ['penawaran', 'Penawaran & kalkulator']] },
     { key: 'konten', pages: [['konten', 'Konten NADI'], ['marketing-content', 'Iklan Meta & 11 Page FB'], ['sumber-klien', 'Sumber klien']] },
   ];
   function ccRenderSubnav(name) {
@@ -5669,6 +5639,7 @@
   }
 
   const PAGE_META = {
+    'inbox-wa':          { title: 'Inbox WA NADI',          sub: 'Semua WhatsApp ke nomor NADI — dibalas Nara otomatis, ambil alih kapan saja' },
     'produksi':          { title: 'Tim Produksi',           sub: 'Studio NADI — dari Deal & DP sampai UAT dan serah terima: alur, anggota tim, proyek & hasil kerja' },
     'hari-ini':          { title: 'Hari Ini',               sub: 'Semua yang menunggu keputusan Anda dari semua tim, biaya token, masalah, meeting & proyek' },
     'overview':          { title: 'Overview',               sub: 'Ringkasan seluruh business unit' },
@@ -5727,6 +5698,8 @@
     if (name === 'ai-orchestration') aioRenderTable();
     if (name === 'virtual-office') { const f = document.getElementById('vo-frame'); if (f && !f.getAttribute('src')) f.src = '/office/'; }
     if (name === 'crm-pipeline') crmRender();
+    if (name === 'inbox-wa') { if (typeof ibxInit === 'function') ibxInit(); }
+    else if (typeof ibxStop === 'function') ibxStop();
     if (name === 'produksi') prInit();
     if (name === 'hari-ini') hiInit();
     else if (typeof hiStop === 'function') hiStop();

@@ -69,7 +69,7 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 | Hari Ini | `hari-ini` — semua keputusan dari semua tim |
 | Overview NGI | `overview` Ringkasan · `portfolio` Portfolio produk · `business-unit` Per business unit · `legal-compliance` Lisensi & UU PDP |
 | Kantor AI | `ai-orchestration` Daftar agen & log (Kantor visual `virtual-office` disembunyikan 5 Des 2026; file `office/` tetap ada, link lama dialihkan) |
-| Sales NADI | `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & percakapan WA · `penawaran` Penawaran & kalkulator |
+| Sales NADI | `inbox-wa` Inbox WA (halaman pembuka menu) · `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & calon klien · `penawaran` Penawaran & kalkulator |
 | Tim Produksi | `produksi` |
 | Studio Desain | `desain` |
 | Konten & Marketing | `konten` Konten NADI · `marketing-content` Iklan Meta & 11 Page FB |
@@ -126,9 +126,20 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 - Peringatan (`mkt_iklan_cek_peringatan`, pg_cron tiap jam + setiap ingest): kampanye berhenti / ACTIVE tapi tidak tayang N hari, iklan ditolak/bermasalah/tertahan pembayaran, belanja kemarin > `ads.budget_bulanan`/30, biaya per hasil naik > `ads.cpr_naik_persen` (30%) dari rata-rata 7 hari, token kedaluwarsa (kode 190), sinkron macet > 13 jam. Tampil di **Hari Ini** (`cc_tim_nadi` → tim "Iklan Meta") + Telegram saat baru.
 - Analis Meta Ads (meja `mkt-ads`, model dari `office_agents`): pg_cron Senin 06.30 WIB → `mkt_iklan_mulai_analisis` (office_task jenis `iklan_analisis`). Dikerjakan n8n NADI 7 (`tim_antrian`) atau, bila masih antre > 20 menit, oleh cron `arah`; tombol "Analisis sekarang" = `POST /api/agents/iklan` (login). Hasil: maks 5 rekomendasi (alasan berangka) + 3 variasi teks iklan (dicek `tim_cek_teks`); variasi yang perlu visual → satu job Studio Desain internal. Biaya token dicatat `tim_selesai` → `office_costs`.
 
+## Inbox WA NADI + Nara (js/inbox-wa.js, lib/nara-inbox.js) — 5 Des 2026
+
+- Halaman **Inbox WA** (menu Sales NADI): tampilan seperti aplikasi chat — daftar per nomor (cari, filter Belum dibaca/Perlu Anda/Dibalas Nara/Manual), isi chat dengan label pengirim (Nara · Anda · Sistem/outreach), balas manual, saklar Nara global + per chat, tombol Buat penawaran / Jadikan tiket. Polling 8 detik selama halaman terbuka. Tab lama "Percakapan WA" di CRM dihapus (tombolnya kini membuka Inbox WA).
+- Semua pesan tetap di `crm_messages` (lead_id boleh null); `meta.oleh` = `nara` | `pemilik` (kosong = sistem/outreach), `meta.inboxid` untuk anti-duplikat, `meta.url` lampiran. Pengaturan per nomor: tabel `wa_chat` (nara_aktif, jeda_sampai, serah_at, dibaca_sampai). Setelan global: `sales_settings` key `nara_wa` {aktif, jeda_jam}. RPC `hub_wa_inbox(p_cari,p_limit)` / `hub_wa_thread(p_wa)`. Migrasi `20261205_inbox_wa.sql`.
+- API: `GET /api/office/wa-inbox[?wa=|?cari=]`, `POST /api/office/wa-inbox {op: kirim|chat|setelan}` (login). Tidak ada function baru.
+- Masuk: webhook Fonnte nomor NADI → `/api/inbox/webhook-wa[?k=WA_WEBHOOK_SECRET]` → `handleInbound` → `prosesNara`. `WA_FORWARD_URL` (opsional) meneruskan salinan payload ke n8n lama.
+- Nara: otak (KB + persona) tetap di repo `nadi-international` → `POST https://nagaraku.id/api/nara-wa?mode=otak&k=<NARA_WA_SECRET>` hanya mengembalikan `{reply, handoff}`; kirim Fonnte, catat, jeda dilakukan di sini. Tanpa `NARA_WA_SECRET` Nara diam (inbox tetap mencatat).
+- Nara **tidak** membalas: saklar global/chat mati, sedang dijeda, STOP, `jangan_hubungi`, klien dengan tiket helpdesk terbuka, nomor admin (`NARA_ADMIN_WA`). Balasan manual pemilik → Nara diam `jeda_jam` di chat itu. Serah terima → jeda + tanda "Perlu Anda" + WA ke admin. Nara gagal → tanda "Perlu Anda" + WA ke admin.
+- **Pengecualian tertulis** dari prinsip "tidak ada pesan tanpa persetujuan": Nara hanya MEMBALAS orang yang lebih dulu menghubungi nomor NADI (keputusan pemilik 5 Des 2026), bisa dimatikan global/per chat. Outreach tetap lewat antrean persetujuan.
+- Batasan: balasan yang Anda ketik langsung di aplikasi WhatsApp HP tidak tercatat (Fonnte tidak mengirim pesan keluar ke webhook) — balas dari Inbox WA agar terdokumentasi dan Nara ikut diam.
+
 ## WhatsApp
 
-- Fonnte = outreach awal (lewat antrean persetujuan) — `lib/wa.js`.
+- Fonnte = outreach awal (lewat antrean persetujuan) — `lib/wa.js` — dan nomor NADI untuk Inbox WA + Nara (lihat atas).
 - wacrm / WhatsApp Cloud API = percakapan lanjutan & inbound → `POST /api/office/wa-inbound`.
 - Inbox lama (`api/inbox/*`) masih menyimpan percakapan ke Airtable; CRM baru ada di Supabase (`crm_messages`).
 
