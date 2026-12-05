@@ -1277,7 +1277,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
         Overview NGI
       </button>
-      <button class="nav-item" id="nav-g-kantor" onclick="showPage('virtual-office')">
+      <button class="nav-item" id="nav-g-kantor" onclick="showPage('ai-orchestration')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><rect x="9" y="12" width="6" height="9"/></svg>
         Kantor AI
       </button>
@@ -5652,7 +5652,7 @@
   // Tim baru: tambah halaman ke grup yang sesuai, jangan buat menu samping baru untuk hal yang sama.
   const MENU_GROUPS = [
     { key: 'ngi',    pages: [['overview', 'Ringkasan'], ['portfolio', 'Portfolio produk'], ['business-unit', 'Per business unit'], ['legal-compliance', 'Lisensi & UU PDP']] },
-    { key: 'kantor', pages: [['virtual-office', 'Kantor'], ['ai-orchestration', 'Daftar agen & log']] },
+    { key: 'kantor', pages: [['ai-orchestration', 'Daftar agen & log']] },  // Kantor visual (virtual-office) disembunyikan 5 Des 2026
     { key: 'sales',  pages: [['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & percakapan WA'], ['penawaran', 'Penawaran & kalkulator']] },
     { key: 'konten', pages: [['konten', 'Konten NADI'], ['marketing-content', 'Iklan Meta & 11 Page FB'], ['sumber-klien', 'Sumber klien']] },
   ];
@@ -5688,6 +5688,8 @@
   };
 
   function showPage(name) {
+    // Kantor visual disembunyikan (5 Des 2026): link lama /#virtual-office diarahkan ke daftar agen.
+    if (name === 'virtual-office') name = 'ai-orchestration';
     // Close the shared product-detail modal if it's open — it now lives
     // outside any single .page-section (see pf-modal-overlay's comment),
     // so navigating away no longer hides it as a side effect the way it

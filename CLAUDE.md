@@ -68,7 +68,7 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 |---|---|
 | Hari Ini | `hari-ini` — semua keputusan dari semua tim |
 | Overview NGI | `overview` Ringkasan · `portfolio` Portfolio produk · `business-unit` Per business unit · `legal-compliance` Lisensi & UU PDP |
-| Kantor AI | `virtual-office` Kantor · `ai-orchestration` Daftar agen & log |
+| Kantor AI | `ai-orchestration` Daftar agen & log (Kantor visual `virtual-office` disembunyikan 5 Des 2026; file `office/` tetap ada, link lama dialihkan) |
 | Sales NADI | `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & percakapan WA · `penawaran` Penawaran & kalkulator |
 | Tim Produksi | `produksi` |
 | Studio Desain | `desain` |
