@@ -4,7 +4,8 @@
  *   /api/agents/usul  → draf WA perkenalan ke antrean persetujuan (login saja), body { product, n }
  *   /api/agents/rawat → triase tiket helpdesk + draf balasan (login saja), body { ticket_id }
  *   /api/agents/iklan → Analis Meta Ads: analisis 7 hari sekarang (login saja, POST). Cron arah juga
- *                       mengerjakan analisis jadwal Senin yang masih antre (bila n8n NADI 7 belum aktif).
+ *                       mengerjakan analisis jadwal Senin yang masih antre (bila n8n NADI 7 belum aktif),
+ *                       lalu sinkron data Google klien SEO (lib/seo.js).
  */
 const { sendJson } = require('../../lib/session');
 const { whoCalls } = require('../../lib/agents/common');
@@ -12,6 +13,7 @@ const runArah = require('../../lib/agents/arah');
 const runUsul = require('../../lib/agents/usul');
 const runRawat = require('../../lib/agents/rawat');
 const runIklan = require('../../lib/agents/iklan');
+const seo = require('../../lib/seo');
 
 module.exports = async (req, res) => {
   const who = whoCalls(req);
@@ -27,6 +29,10 @@ module.exports = async (req, res) => {
         const r = await runIklan.jalankanTertunda(35000);
         if (r) console.log('[iklan] analisis tertunda:', r.info);
       } catch (e) { console.error('[iklan] analisis tertunda gagal:', e.message); }
+      if (new Date().getUTCHours() >= 6) try {                             // cron sore (17.00 WIB): sinkron data Google klien SEO
+        const r = await seo.sinkronSemua({ batasMs: 20000 });
+        if (r.hasil && r.hasil.length) console.log('[seo] sinkron:', r.hasil.map((h) => `${h.domain}:${h.ok ? 'ok' : h.info}`).join(' | '));
+      } catch (e) { console.error('[seo] sinkron gagal:', e.message); }
     }
     return runArah(who, res, sendJson);
   }

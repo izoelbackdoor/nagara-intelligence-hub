@@ -59,6 +59,14 @@
       "use": "@vercel/static"
     },
     {
+      "src": "js/seo-ui.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "js/seo-laporan.js",
+      "use": "@vercel/static"
+    },
+    {
       "src": "js/langganan-ui.js",
       "use": "@vercel/static"
     },
@@ -111,7 +119,7 @@
       "dest": "/api/auth.js?action=$1"
     },
     {
-      "src": "/api/office/(state|leads|leads-sync|lead|approval|conversations|wa-inbox|wa-inbound|klien|langganan|quote-settings|quotes|quote|tickets|ticket|quote-view|nadi-progress|hari-ini|putuskan|produksi|konten|desain-aset|desain-aksi|desain|iklan|sumber)",
+      "src": "/api/office/(state|leads|leads-sync|lead|approval|conversations|wa-inbox|wa-inbound|klien|langganan|seo|quote-settings|quotes|quote|tickets|ticket|quote-view|nadi-progress|hari-ini|putuskan|produksi|konten|desain-aset|desain-aksi|desain|iklan|sumber)",
       "dest": "/api/office/state.js?action=$1"
     },
     {
@@ -169,6 +177,14 @@
     {
       "src": "/js/klien-ui.js",
       "dest": "/js/klien-ui.js"
+    },
+    {
+      "src": "/js/seo-ui.js",
+      "dest": "/js/seo-ui.js"
+    },
+    {
+      "src": "/js/seo-laporan.js",
+      "dest": "/js/seo-laporan.js"
     },
     {
       "src": "/js/langganan-ui.js",

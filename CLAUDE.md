@@ -17,6 +17,7 @@ Pemilik & satu-satunya user: Aa Imam. Bahasa UI, pesan error, komentar, dan comm
 | `js/quote-calc.js` | Kalkulator harga NADI (murni, browser + server) — port dari `Kalkulator_Harga_Website_NADI.xlsx`. Tes: `js/quote-calc.test.js` |
 | `js/sales-ui.js` | UI halaman **Penawaran & Kalkulator** dan **Helpdesk** (dimuat index.html) |
 | `js/penawaran-paket.js` | Generator dokumen penawaran per paket layanan (A4, surat pengantar opsional) — dipakai tab Klien & layanan |
+| `js/seo-ui.js` · `js/seo-laporan.js` | Tab **Laporan SEO klien** (Sales NADI) + template laporan PDF A4 (salinan di nadi-international `klien/seo-laporan.js`) |
 | `js/iklan-ui.js` | Tab **Iklan Meta & 11 Page FB** (halaman `marketing-content`): data iklan Meta langsung + Analis Meta Ads |
 | `office/` | Virtual Office hasil build (statis). **Jangan edit langsung** — sumbernya `office-src/` |
 | `office-src/` | Vite + React + TS, fork Claude Office (MIT). Build: `npm install && npm run build`, salin `dist/*` ke `../office/` (pertahankan `office/3d.html` & `LICENSE-claude-office.txt`) |
@@ -70,7 +71,7 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 | Hari Ini | `hari-ini` — semua keputusan dari semua tim |
 | Overview NGI | `overview` Ringkasan · `portfolio` Portfolio produk · `business-unit` Per business unit · `legal-compliance` Lisensi & UU PDP · `langganan` Langganan & kuota |
 | Kantor AI | `ai-orchestration` Daftar agen & log (Kantor visual `virtual-office` disembunyikan 5 Des 2026; file `office/` tetap ada, link lama dialihkan) |
-| Sales NADI | `inbox-wa` Inbox WA (halaman pembuka menu) · `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & calon klien · `penawaran` Penawaran & kalkulator · `klien-layanan` Klien & layanan |
+| Sales NADI | `inbox-wa` Inbox WA (halaman pembuka menu) · `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & calon klien · `penawaran` Penawaran & kalkulator · `klien-layanan` Klien & layanan · `seo-klien` Laporan SEO klien |
 | Tim Produksi | `produksi` |
 | Studio Desain | `desain` |
 | Konten & Marketing | `konten` Konten NADI · `marketing-content` Iklan Meta & 11 Page FB |
@@ -144,8 +145,16 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 - **Penawaran per paket** (`js/penawaran-paket.js`, `window.NadiPenawaran.buka`): tombol "Buat penawaran" di pop-up layanan dan "Cetak penawaran semua paket siap jual" → dokumen A4 di tab baru (cetak/simpan PDF), dengan/tanpa surat pengantar, untuk klien tertentu atau versi umum; isi dari `nadi_layanan.detail` (termasuk bagian "Tahapan kerja") + biaya berjalan terkait (website/sistem/dashboard → hosting, chatbot → kelola) + tabel "Layanan pendamping yang disarankan (opsional)" dari `detail.rekomendasi` (hanya layanan siap jual). Satu paket = satu halaman A4 — cek ulang bila menambah isi detail. Hanya dokumen — tidak tersimpan di `sales_quotes`; penawaran resmi yang bisa disetujui online tetap lewat tab Penawaran & kalkulator.
 - Layanan per klien `klien_layanan` (wa, layanan_kode, status penawaran/aktif/selesai/berhenti, nilai, mulai, berakhir). Performa per layanan: RPC `hub_layanan_performa()` (klien aktif, MRR, nilai kontrak, lunas, piutang — dari `klien_tagihan` yang terhubung `layanan_id`).
 - Tagihan `klien_tagihan` (dp/pelunasan/bulanan/lain; nomor `INV-YYMM-0001`). Dibuat pemilik di tab ini (opsi kirim WA = klik pemilik). Lunas (Midtrans atau "Tandai lunas") → `klien_efek_lunas`: event + Telegram; **DP proyek lunas → `prod_aksi` approval `dp` otomatis disetujui** (produksi mulai).
-- Portal klien **klien.nagaraku.id** dijalankan repo `nadi-international` (`api/klien.js` + `klien/index.html`), memakai DB ini lewat fungsi `klien_*` (service role saja). Login OTP WA (kode di-HMAC, 3/15 menit, 5 percobaan), cookie HMAC 30 hari dicek ulang `klien_sesi_sah` (blokir akun = naikkan `sesi_versi`). Yang boleh login: nomor dengan proyek, penawaran terkirim, brief berstatus penawaran, tagihan, atau layanan (`klien_boleh_login`).
+- Portal klien **klien.nagaraku.id** dijalankan repo `nadi-international` (`api/klien.js` + `klien/index.html`), memakai DB ini lewat fungsi `klien_*` (service role saja). Login OTP WA (kode di-HMAC, 3/15 menit, 5 percobaan), cookie HMAC 30 hari dicek ulang `klien_sesi_sah` (blokir akun = naikkan `sesi_versi`). Yang boleh login: nomor dengan proyek, penawaran terkirim, brief berstatus penawaran, tagihan, layanan, atau situs SEO aktif (`klien_boleh_login`). Portal menyesuaikan isi dengan layanan klien: bagian kosong (tagihan/proyek/penawaran/layanan) disembunyikan, kartu Laporan SEO hanya muncul bila ada laporan terbit, kalimat pembuka mengikuti isi.
 - API: `GET/POST /api/office/klien` (RPC `hub_klien`, `hub_klien_aksi`). Migrasi `20261205_portal_klien.sql`.
+
+## Laporan SEO klien (js/seo-ui.js, lib/seo.js) — 5 Des 2026
+
+- Tab **Laporan SEO klien** (menu Sales NADI): situs klien SEO (`seo_situs`: wa, domain, `gsc_property`, `ga4_property`, kata kunci dipantau ≤50, `mulai`, `baseline_bulan`), data bulanan (`seo_bulanan`), posisi kata kunci (`seo_kata_kunci`), laporan bulanan (`seo_laporan`, draf → terbit). Migrasi `20261205_seo_klien.sql`.
+- Sinkron Google di server: `lib/seo.js` login akun layanan (env `GOOGLE_SA_JSON`, JWT RS256 tanpa library) → Search Console (klik, tayangan, CTR, posisi per bulan + posisi kata kunci) dan GA4 Data API (chat WA = klik keluar ke domain `wa_pola` atau event kustom whatsapp/klik_wa/wa_click; sesi organik) → RPC `seo_ingest` (kolom kosong tidak menimpa; kolom Maps tidak disentuh). Otomatis di cron `arah` sore (10:00 UTC, maks 20 detik) + tombol "Sinkron Google sekarang". Tanpa `GOOGLE_SA_JSON` sinkron dilewati. Panduan: `docs/seo-setup.md`.
+- Google Business Profile (telepon, rute, ulasan) **diisi manual** (`op: gbp_simpan`) — API-nya butuh persetujuan Google.
+- API: `GET /api/office/seo[?id=]` → `hub_seo`; `POST /api/office/seo {op: situs_simpan|gbp_simpan|laporan_simpan|laporan_terbit|laporan_tarik|sinkron}` → `hub_seo_aksi` / `lib/seo.js`. Terbit + `kirim_wa` = WA pemberitahuan ke klien (klik pemilik = persetujuan). Laporan tidak bisa terbit tanpa ringkasan.
+- Portal klien membaca `klien_seo(p_wa, p_situs, p_bulan)` (hanya laporan **terbit** milik nomor itu) + `seo_ringkas()`; `klien_boleh_login` juga mengizinkan nomor dengan situs SEO aktif. Template PDF `js/seo-laporan.js` (`window.NadiLaporanSeo`) dipakai pratinjau CC dan portal — salinan identik di nadi-international `klien/seo-laporan.js`.
 
 ## Langganan & kuota (js/langganan-ui.js)
 
@@ -161,7 +170,7 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 
 ## Tes
 
-`npm test` → `node --test 'js/*.test.js' 'lib/*.test.js'` (data portofolio, kalkulator — termasuk contoh angka di panduan kalkulator, triase helpdesk). Alur API penawaran/helpdesk sudah diuji end-to-end terhadap Postgres + PostgREST lokal, tapi skrip ujinya belum masuk repo.
+`npm test` → `node --test 'js/*.test.js' 'lib/*.test.js'` (data portofolio, kalkulator — termasuk contoh angka di panduan kalkulator, triase helpdesk, rentang & agregasi sinkron SEO). Alur API penawaran/helpdesk sudah diuji end-to-end terhadap Postgres + PostgREST lokal, tapi skrip ujinya belum masuk repo.
 
 ## Catatan teknis yang diketahui
 

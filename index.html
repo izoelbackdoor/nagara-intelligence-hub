@@ -1647,6 +1647,7 @@
 
     <!-- ─── Page: Klien & layanan (js/klien-ui.js) ─── -->
     <div id="page-klien-layanan" class="page-section"></div>
+    <div id="page-seo-klien" class="page-section"></div>
 
     <!-- ─── Page: Inbox WA NADI (js/inbox-wa.js) ─── -->
     <div id="page-inbox-wa" class="page-section"></div>
@@ -5542,6 +5543,8 @@
   <script src="/js/inbox-wa.js"></script>
   <script src="/js/penawaran-paket.js"></script>
   <script src="/js/klien-ui.js"></script>
+  <script src="/js/seo-laporan.js"></script>
+  <script src="/js/seo-ui.js"></script>
   <script src="/js/langganan-ui.js"></script>
 <script>
   // ── Auth (server-side: /api/auth/*, kredensial hanya di env Vercel) ──
@@ -5632,7 +5635,7 @@
   const MENU_GROUPS = [
     { key: 'ngi',    pages: [['overview', 'Ringkasan'], ['portfolio', 'Portfolio produk'], ['business-unit', 'Per business unit'], ['legal-compliance', 'Lisensi & UU PDP'], ['langganan', 'Langganan & kuota']] },
     { key: 'kantor', pages: [['ai-orchestration', 'Daftar agen & log']] },  // Kantor visual (virtual-office) disembunyikan 5 Des 2026
-    { key: 'sales',  pages: [['inbox-wa', 'Inbox WA'], ['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & calon klien'], ['penawaran', 'Penawaran & kalkulator'], ['klien-layanan', 'Klien & layanan']] },
+    { key: 'sales',  pages: [['inbox-wa', 'Inbox WA'], ['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & calon klien'], ['penawaran', 'Penawaran & kalkulator'], ['klien-layanan', 'Klien & layanan'], ['seo-klien', 'Laporan SEO klien']] },
     { key: 'konten', pages: [['konten', 'Konten NADI'], ['marketing-content', 'Iklan Meta & 11 Page FB'], ['sumber-klien', 'Sumber klien']] },
   ];
   function ccRenderSubnav(name) {
@@ -5650,6 +5653,7 @@
   const PAGE_META = {
     'langganan':         { title: 'Langganan & kuota',      sub: 'Alat & layanan yang dipakai NGI: paket, kuota sisa, kedaluwarsa, peringatan' },
     'klien-layanan':     { title: 'Klien & layanan',        sub: 'Katalog jasa NADI, layanan per klien, tagihan & portal klien.nagaraku.id' },
+    'seo-klien':         { title: 'Laporan SEO klien',      sub: 'Data Google (Search Console, GA4, Maps) per klien SEO & laporan bulanan untuk portal klien' },
     'inbox-wa':          { title: 'Inbox WA NADI',          sub: 'Semua WhatsApp ke nomor NADI — dibalas Nara otomatis, ambil alih kapan saja' },
     'produksi':          { title: 'Tim Produksi',           sub: 'Studio NADI — dari Deal & DP sampai UAT dan serah terima: alur, anggota tim, proyek & hasil kerja' },
     'hari-ini':          { title: 'Hari Ini',               sub: 'Semua yang menunggu keputusan Anda dari semua tim, biaya token, masalah, meeting & proyek' },
@@ -5710,6 +5714,7 @@
     if (name === 'virtual-office') { const f = document.getElementById('vo-frame'); if (f && !f.getAttribute('src')) f.src = '/office/'; }
     if (name === 'crm-pipeline') crmRender();
     if (name === 'klien-layanan' && typeof klInit === 'function') klInit();
+    if (name === 'seo-klien' && typeof seoInit === 'function') seoInit();
     if (name === 'langganan' && typeof lgInit === 'function') lgInit();
     if (name === 'inbox-wa') { if (typeof ibxInit === 'function') ibxInit(); }
     else if (typeof ibxStop === 'function') ibxStop();

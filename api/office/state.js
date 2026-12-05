@@ -26,6 +26,7 @@ const sales = require('../../lib/sales');
 const hd = require('../../lib/helpdesk');
 const nadi = require('../../lib/nadi-progress');
 const narainbox = require('../../lib/nara-inbox');
+const seo = require('../../lib/seo');
 
 const LEVELS = ['info', 'teknis', 'peringatan', 'bahaya'];
 const clip = (s, n) => String(s ?? '').slice(0, n);
@@ -455,6 +456,34 @@ async function klienAksi(b, res) {
   return sendJson(res, 200, r);
 }
 
+// ── Laporan SEO klien — js/seo-ui.js (data Google: lib/seo.js; portal klien membaca klien_seo) ──
+const SEO_OPS = ['situs_simpan', 'gbp_simpan', 'laporan_simpan', 'laporan_terbit', 'laporan_tarik', 'sinkron'];
+async function seoAksi(b, res) {
+  if (!SEO_OPS.includes(b.op)) return sendJson(res, 400, { error: 'op tidak dikenal' });
+  if (b.op === 'sinkron') {
+    const id = Number(b.id) || null;
+    try { return sendJson(res, 200, await seo.sinkronSemua({ id, batasMs: 45000 })); }
+    catch (e) { return sendJson(res, e.status || 500, { error: e.message }); }
+  }
+  const p = { ...b };
+  delete p.kirim_wa;
+  if (p.op === 'situs_simpan') {
+    p.wa = normWa(p.wa);
+    if (typeof p.kata_kunci === 'string') p.kata_kunci = p.kata_kunci.split(/\n|,/).map((x) => x.trim()).filter(Boolean);
+  }
+  const r = await rpc('hub_seo_aksi', { p });
+  if (!r || !r.ok) return sendJson(res, 400, { error: (r && r.info) || 'Gagal menyimpan' });
+  // Kabari klien hanya bila pemilik mencentang "kirim WA" saat menerbitkan (klik pemilik = persetujuan).
+  if (b.op === 'laporan_terbit' && b.kirim_wa && r.situs && r.laporan) {
+    const url = process.env.KLIEN_PORTAL_URL || 'https://klien.nagaraku.id';
+    const bln = new Date(r.laporan.bulan).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
+    const teks = `Halo ${r.situs.nama || ''}, laporan SEO ${r.situs.domain} bulan ${bln} sudah tersedia.\n\nLihat di ${url} (menu Laporan SEO) — masuk dengan nomor WhatsApp ini. Laporan bisa diunduh sebagai PDF.`;
+    try { await sendWa(r.situs.wa, teks); await logOutbound({ lead_id: null, wa: r.situs.wa, text: teks, meta: { oleh: 'pemilik', jenis: 'laporan_seo' } }); r.wa_terkirim = true; }
+    catch (e) { r.wa_terkirim = false; r.wa_error = e.message; }
+  }
+  return sendJson(res, 200, r);
+}
+
 // ── Inbox WA NADI (+ Nara) — js/inbox-wa.js ──
 async function waInbox(req, res) {
   const q = req.query || {};
@@ -514,6 +543,11 @@ module.exports = async (req, res) => {
       return r && r.ok ? sendJson(res, 200, r) : sendJson(res, 400, { error: (r && r.info) || 'Gagal menyimpan' });
     }
     if (action === 'klien' && req.method === 'POST') return await klienAksi(body || {}, res);
+    if (action === 'seo' && req.method === 'GET') {                              // tab Laporan SEO klien
+      const id = Number(req.query?.id) || null;
+      return sendJson(res, 200, await rpc('hub_seo', { p_id: id }));
+    }
+    if (action === 'seo' && req.method === 'POST') return await seoAksi(body || {}, res);
     if (action === 'wa-inbox' && req.method === 'GET') return await waInbox(req, res);           // Inbox WA (daftar / satu chat)
     if (action === 'wa-inbox' && req.method === 'POST') return await waInboxAksi(body || {}, res);  // kirim · saklar Nara · dibaca · setelan
     if (action === 'approval' && req.method === 'POST') return await decideApproval(body || {}, res);
