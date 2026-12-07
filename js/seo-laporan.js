@@ -1,6 +1,8 @@
 /* Laporan SEO bulanan NADI — dokumen A4 siap cetak / simpan PDF.
  * SALINAN YANG SAMA ada di repo nadi-international (klien/seo-laporan.js) untuk portal klien: ubah keduanya bersamaan.
  * Input = bentuk hasil RPC klien_seo: { situs, laporan, data } (data = seo_ringkas).
+ * (7 Des 2026) Lead = WA + telepon + formulir bila event GA4 terpasang; halaman 4 "Halaman & kesehatan website" bila ada datanya.
+ * Data lama tanpa kolom baru tetap tampil seperti sebelumnya.
  * API: window.NadiLaporanSeo.buka(input, { pratinjau }) → tab baru; .html(input, opsi) → string dokumen. */
 (function () {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -18,13 +20,18 @@
     var p = Math.round((kini - awal) / awal * 100);
     return '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '+' : '') + p + '%</span>';
   }
+  function adaLead(b) { return !!b && (b.telp_klik != null || b.form_kirim != null); }
+  function lead(b) { return !b || (b.wa_klik == null && b.telp_klik == null && b.form_kirim == null) ? null : (b.wa_klik || 0) + (b.telp_klik || 0) + (b.form_kirim || 0); }
   function ringkasAngka(x) {
     var d = x.data || {}, ini = d.ini || {}, pb = d.baseline || d.lalu || {}, kk = d.kata_kunci || [];
     var lbl = d.baseline ? bulanPendek(d.baseline.bulan) + ' (awal)' : d.lalu ? 'bulan lalu' : '';
     var maps = function (b) { return b && (b.maps_telepon != null || b.maps_rute != null) ? (b.maps_telepon || 0) + (b.maps_rute || 0) : null; };
     var h1 = kk.filter(function (k) { return k.posisi != null && k.posisi <= 10; }).length;
     var h1a = d.baseline ? kk.filter(function (k) { return k.posisi_awal != null && k.posisi_awal <= 10; }).length : null;
+    var pakaiLead = adaLead(ini);
+    var bagian = pakaiLead ? [angka(ini.wa_klik) + ' WA', ini.telp_klik != null ? angka(ini.telp_klik) + ' telepon' : '', ini.form_kirim != null ? angka(ini.form_kirim) + ' formulir' : ''].filter(Boolean).join(' · ') : '';
     var out = [
+      pakaiLead ? { l: 'Calon pelanggan dari website', v: angka(lead(ini)), s: lead(pb) != null ? selisih(lead(ini), lead(pb)) + ' dari ' + angka(lead(pb)) + ' · ' + lbl : bagian, utama: true, ada: true } :
       { l: 'Chat WhatsApp dari website', v: angka(ini.wa_klik), s: ini.wa_klik != null && pb.wa_klik != null ? selisih(ini.wa_klik, pb.wa_klik) + ' dari ' + angka(pb.wa_klik) + ' · ' + lbl : '', utama: true, ada: ini.wa_klik != null },
       { l: 'Klik dari Google', v: angka(ini.klik), s: pb.klik != null ? selisih(ini.klik, pb.klik) + ' dari ' + angka(pb.klik) : '', ada: ini.klik != null },
       { l: 'Telepon + rute dari Maps', v: angka(maps(ini)), s: maps(pb) != null ? selisih(maps(ini), maps(pb)) + ' dari ' + angka(maps(pb)) : '', ada: maps(ini) != null },
@@ -87,7 +94,7 @@
 
     var hal2 = '<section class="hal">' + kepala + '<div class="isi">' +
       '<h2>Klik dari Google per bulan</h2>' + grafikGaris(d.tren, s.mulai) +
-      '<div class="dua">' + grafikBatang(d.tren, 'wa_klik', 'Chat WhatsApp dari website') + grafikBatang(d.tren, 'maps', 'Telepon + rute dari Google Maps') + '</div>' +
+      '<div class="dua">' + (adaLead(d.ini) ? grafikBatang(d.tren, 'lead', 'Calon pelanggan dari website (WA + telepon + formulir)') : grafikBatang(d.tren, 'wa_klik', 'Chat WhatsApp dari website')) + grafikBatang(d.tren, 'maps', 'Telepon + rute dari Google Maps') + '</div>' +
       (kk.length ? '<h2>Posisi kata kunci di Google</h2><p class="cat">Posisi 1–10 berarti tampil di halaman pertama.</p><table class="tb"><thead><tr><th>Kata kunci</th><th class="r">' + (d.baseline ? 'Awal (' + bulanPendek(d.baseline.bulan) + ')' : 'Awal') + '</th><th class="r">' + esc(bulanPendek(d.bulan)) + '</th><th class="r">Perubahan</th></tr></thead><tbody>' +
         kk.map(function (k) {
           var a = k.posisi_awal, b = k.posisi, ub = a == null ? 'baru' : Math.round(a - b) > 0 ? '▲ ' + Math.round(a - b) : Math.round(a - b) < 0 ? '▼ ' + Math.round(b - a) : 'tetap';
@@ -108,11 +115,30 @@
       '<div class="kontak"><div>KONTAK NADI</div><p>WhatsApp ' + WA_NADI + '<br>klien.nagaraku.id — dashboard SEO terbaru</p></div></div>' +
       '</div>' + kaki(3) + '</section>';
 
+    var hal = (d.halaman || []).slice(0, 5), tek = d.teknis || [];
+    var hal4 = '';
+    if (hal.length || tek.length) {
+      var jalur = function (u) { try { var a = new URL(u); return (a.pathname + a.search) || '/'; } catch (e) { return u; } };
+      var kelas = function (n) { return n == null ? '' : n >= 90 ? 'p1' : n >= 50 ? 'sk' : 'sb'; };
+      var perUrl = {};
+      tek.forEach(function (t) { (perUrl[t.url] = perUrl[t.url] || {})[t.perangkat] = t; });
+      var ms = function (n) { return n == null ? '—' : (n / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' dtk'; };
+      hal4 = '<section class="hal">' + kepala + '<div class="isi">' +
+        (hal.length ? '<h2>Halaman yang paling banyak dikunjungi dari Google</h2><table class="tb"><thead><tr><th>Halaman</th><th class="r">Klik</th><th class="r">Tayangan</th><th class="r">Posisi</th></tr></thead><tbody>' +
+          hal.map(function (h) { return '<tr><td>' + esc(jalur(h.url)) + '</td><td class="r">' + angka(h.klik) + '</td><td class="r">' + ribu(h.tayangan) + '</td><td class="r m">' + (h.posisi == null ? '—' : String(h.posisi).replace('.', ',')) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+        (tek.length ? '<h2>Kesehatan website</h2><p class="cat">Skor kecepatan Google PageSpeed (0–100): 90 ke atas baik, 50–89 perlu perbaikan, di bawah 50 buruk. Waktu muat = berapa lama konten utama tampil (baik di bawah 2,5 detik).</p>' +
+          '<table class="tb"><thead><tr><th>Halaman</th><th class="r">Skor HP</th><th class="r">Skor desktop</th><th class="r">Waktu muat HP</th><th>Terdaftar di Google</th></tr></thead><tbody>' +
+          Object.keys(perUrl).map(function (u) { var hp = perUrl[u].hp || {}, ds = perUrl[u].desktop || {};
+            return '<tr><td>' + esc(jalur(u)) + '</td><td class="r"><span class="' + kelas(hp.skor) + '">' + (hp.skor == null ? '—' : hp.skor) + '</span></td><td class="r"><span class="' + kelas(ds.skor) + '">' + (ds.skor == null ? '—' : ds.skor) + '</span></td><td class="r">' + ms(hp.lcp_ms) + '</td><td>' + esc(hp.indeks_status || '—') + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+        '<p class="cat">Sumber: Google Search Console, Google PageSpeed Insights.</p>' +
+        '</div>' + kaki(4) + '</section>';
+    }
+
     return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
       '<title>Laporan SEO ' + esc(bln) + ' — ' + esc(s.domain || '') + '</title>' +
       '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><style>' + CSS + '</style></head><body>' +
       '<div class="bar"><span>Laporan SEO ' + esc(bln) + '</span><button onclick="window.print()">Cetak / simpan PDF</button></div>' +
-      hal1 + hal2 + hal3 + '</body></html>';
+      hal1 + hal2 + hal3 + hal4 + '</body></html>';
   }
 
   var CSS = '@page{size:A4;margin:0}*{box-sizing:border-box}' +
@@ -137,6 +163,7 @@
     '.bars{display:flex;align-items:flex-end;gap:12px;height:104px;margin-top:6px}.btg{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-end;height:100%}.btg b{font-size:12px}.btg i{display:block;width:100%;border-radius:4px 4px 0 0}.btg span{font-size:12px;color:#5F564F}' +
     '.tb{width:100%;border-collapse:collapse}.tb th{font-size:12px;color:#5F564F;text-align:left;padding:7px 9px;border-bottom:1.5px solid #241E1A}.tb td{padding:4px 9px;border-bottom:1px solid #E8DFD2;font-size:12.5px}.tb td:first-child{font-weight:600}.r{text-align:right!important}.m{color:#5F564F}' +
     '.p1{background:#E3F2EA;color:#145C38;font-weight:700;padding:2px 8px;border-radius:99px}.p{font-weight:600}' +
+    '.sk{background:#FFF1E0;color:#8A4A00;font-weight:700;padding:2px 8px;border-radius:99px}.sb{background:#FDECEC;color:#9B111C;font-weight:700;padding:2px 8px;border-radius:99px}' +
     '.tg{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}.tgr{display:flex;justify-content:space-between;font-size:13.5px}.tg i{display:block;height:7px;background:#F1EAE0;border-radius:99px;margin-top:5px}.tg em{display:block;height:7px;border-radius:99px}' +
     '.pk{border:1px solid #E8DFD2;border-radius:12px;padding:14px 17px;display:flex;flex-direction:column;gap:9px}.pk div{display:flex;gap:12px;font-size:14px;line-height:1.5}.pk span{flex:none;width:112px;font-size:11.5px;font-weight:700;color:#5F564F;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}.pk p{margin:0}' +
     '.rc{display:grid;grid-template-columns:1fr 1fr;gap:11px}.rc div{background:#FFF4EC;border-radius:12px;padding:13px 15px}.rc b{font-size:14px}.rc p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#4A423C}' +

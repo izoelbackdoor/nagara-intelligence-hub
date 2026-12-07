@@ -457,9 +457,21 @@ async function klienAksi(b, res) {
 }
 
 // ── Laporan SEO klien — js/seo-ui.js (data Google: lib/seo.js; portal klien membaca klien_seo) ──
-const SEO_OPS = ['situs_simpan', 'gbp_simpan', 'laporan_simpan', 'laporan_terbit', 'laporan_tarik', 'sinkron'];
+const SEO_OPS = ['situs_simpan', 'gbp_simpan', 'laporan_simpan', 'laporan_terbit', 'laporan_tarik', 'sinkron', 'teknis', 'draf_ai'];
 async function seoAksi(b, res) {
   if (!SEO_OPS.includes(b.op)) return sendJson(res, 400, { error: 'op tidak dikenal' });
+  if (b.op === 'teknis') {                                                   // PageSpeed + URL Inspection halaman penting situs ini
+    const id = Number(b.id);
+    if (!id) return sendJson(res, 400, { error: 'id situs wajib' });
+    try { return sendJson(res, 200, await seo.cekTeknis({ situsId: id, limit: 6, batasMs: 50000 })); }
+    catch (e) { return sendJson(res, e.status || 500, { error: e.message }); }
+  }
+  if (b.op === 'draf_ai') {                                                  // draf laporan oleh Claude — tetap draf, terbit = klik pemilik
+    const id = Number(b.situs_id), bulan = String(b.bulan || '');
+    if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(bulan)) return sendJson(res, 400, { error: 'situs_id & bulan (YYYY-MM-01) wajib' });
+    try { return sendJson(res, 200, await seo.drafLaporan(id, bulan)); }
+    catch (e) { return sendJson(res, e.status || 500, { error: e.message }); }
+  }
   if (b.op === 'sinkron') {
     const id = Number(b.id) || null;
     try { return sendJson(res, 200, await seo.sinkronSemua({ id, batasMs: 45000 })); }
@@ -469,8 +481,11 @@ async function seoAksi(b, res) {
   delete p.kirim_wa;
   if (p.op === 'situs_simpan') {
     p.wa = normWa(p.wa);
-    if (typeof p.kata_kunci === 'string') p.kata_kunci = p.kata_kunci.split(/\n|,/).map((x) => x.trim()).filter(Boolean);
+    for (const k of ['kata_kunci', 'halaman_penting', 'pesaing']) {
+      if (typeof p[k] === 'string') p[k] = p[k].split(/\n|,/).map((x) => x.trim()).filter(Boolean);
+    }
   }
+  if (p.op === 'laporan_simpan') delete p.hanya_draf;                       // hanya untuk draf otomatis dari server
   const r = await rpc('hub_seo_aksi', { p });
   if (!r || !r.ok) return sendJson(res, 400, { error: (r && r.info) || 'Gagal menyimpan' });
   // Kabari klien hanya bila pemilik mencentang "kirim WA" saat menerbitkan (klik pemilik = persetujuan).

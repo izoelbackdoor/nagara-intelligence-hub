@@ -2,6 +2,7 @@
  * - Situs klien SEO: properti Search Console + GA4, kata kunci dipantau, tanggal mulai & bulan pembanding
  * - Data bulanan (sinkron Google otomatis tiap sore + tombol Sinkron) dan isian Google Business Profile (manual)
  * - Laporan bulanan: tulis → pratinjau PDF → terbitkan (opsi kabari klien via WA) → klien lihat di klien.nagaraku.id
+ * - (7 Des 2026) lead telepon & formulir, halaman teratas, kesehatan website (PageSpeed + indeks), draf laporan oleh Claude
  * Data: GET /api/office/seo[?id=] (RPC hub_seo) · Aksi: POST /api/office/seo {op} (hub_seo_aksi / lib/seo.js) */
 (function () {
   const S = { d: null, id: null, det: null, bulan: null, form: null, gbp: null, err: null, info: null, sibuk: false };
@@ -10,6 +11,10 @@
   const num = (n) => (n == null ? '—' : Math.round(Number(n)).toLocaleString('id-ID'));
   const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
   const blnTeks = (d) => (d ? `${BLN[+String(d).slice(5, 7) - 1]} ${String(d).slice(0, 4)}` : '');
+  const skorKelas = (n) => (n == null ? '' : n >= 90 ? 'ok' : n >= 50 ? 'draf' : 'no');
+  const ms = (n) => (n == null ? '—' : (n / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' dtk');
+  const lead = (r) => (!r || (r.wa_klik == null && r.telp_klik == null && r.form_kirim == null) ? null : (r.wa_klik || 0) + (r.telp_klik || 0) + (r.form_kirim || 0));
+  const jalur = (u) => { try { const x = new URL(u); return x.pathname + x.search || '/'; } catch { return u; } };
   const waktu = (d) => (d ? new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) : 'belum pernah');
   const bulanLalu = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7) + '-01'; };
   async function api(method, body, q) {
@@ -75,13 +80,14 @@
       </div>
       <div data-sec="situs" class="sx-sec">
         <div class="sx-head"><h3 style="flex:1">Situs klien SEO</h3><button class="sx-btn pri" onclick="sxForm()">+ Situs SEO</button></div>
-        <div class="sx-sub">Data Search Console & GA4 masuk otomatis setelah klien menambahkan email akun layanan NADI ke properti mereka. Data Google Maps (telepon, rute, ulasan) diisi manual tiap bulan. Klien hanya melihat laporan yang sudah <b>terbit</b>, di klien.nagaraku.id.</div>
+        <div class="sx-sub">Lead = chat WA + klik telepon + kirim formulir dari website (GA4). Skor HP = skor PageSpeed terendah di halaman penting. Data Search Console & GA4 masuk otomatis setelah klien menambahkan email akun layanan NADI ke properti mereka. Data Google Maps (telepon, rute, ulasan) diisi manual tiap bulan. Klien hanya melihat laporan yang sudah <b>terbit</b>, di klien.nagaraku.id.</div>
         ${S.form ? formSitus() : ''}
-        ${list.length ? `<table class="sx-tbl"><thead><tr><th>Klien & situs</th><th>Sumber data</th><th>Sinkron terakhir</th><th class="r">Klik / WA terakhir</th><th>Laporan terakhir</th><th></th></tr></thead><tbody>
+        ${list.length ? `<table class="sx-tbl"><thead><tr><th>Klien & situs</th><th>Sumber data</th><th>Sinkron terakhir</th><th class="r">Lead / klik terakhir</th><th>Skor HP</th><th>Laporan terakhir</th><th></th></tr></thead><tbody>
         ${list.map((s) => `${barisSitus(s)}
           <td><span class="sx-chip ${s.gsc ? 'ok' : ''}">Search Console</span><span class="sx-chip ${s.ga4 ? 'ok' : ''}">GA4</span></td>
           <td>${waktu(s.sinkron_at)}${s.sinkron_ok === false ? `<br><span class="sx-chip no" title="${esc(s.sinkron_info)}">gagal — buka detail</span>` : ''}</td>
-          <td class="r">${s.akhir ? `${num(s.akhir.klik)} / ${num(s.akhir.wa_klik)}<br><span style="color:var(--sand-text2)">${blnTeks(s.akhir.bulan)}</span>` : '—'}</td>
+          <td class="r">${s.akhir ? `${num(s.akhir.lead ?? s.akhir.wa_klik)} / ${num(s.akhir.klik)}<br><span style="color:var(--sand-text2)">${blnTeks(s.akhir.bulan)}</span>` : '—'}</td>
+          <td>${s.skor_hp != null ? `<span class="sx-chip ${skorKelas(s.skor_hp)}">${s.skor_hp}</span>` : '<span style="color:var(--sand-text2)">—</span>'}</td>
           <td>${s.laporan ? `${blnTeks(s.laporan.bulan)} <span class="sx-chip ${s.laporan.status === 'terbit' ? 'ok' : 'draf'}">${s.laporan.status}</span>` : '<span style="color:var(--sand-text2)">belum ada</span>'}</td>
           <td><button class="sx-btn pri" onclick="sxBuka(${s.id})">Buka</button></td></tr>`).join('')}
         </tbody></table>` : '<div class="sx-sub">Belum ada situs. Tambahkan situs untuk klien yang membeli paket SEO.</div>'}
@@ -89,8 +95,8 @@
       <div data-sec="bulanan" class="sx-sec">
         <h3>Data bulanan terakhir</h3>
         <div class="sx-sub">Angka bulan terakhir yang sudah tersimpan per situs. Rincian lengkap ada setelah situs dibuka.</div>
-        ${list.some((s) => s.akhir) ? `<table class="sx-tbl"><thead><tr><th>Situs</th><th>Bulan</th><th class="r">Klik</th><th class="r">Chat WA</th></tr></thead><tbody>
-          ${list.filter((s) => s.akhir).map((s) => `<tr><td><b>${esc(s.nama || s.domain)}</b></td><td>${blnTeks(s.akhir.bulan)}</td><td class="r">${num(s.akhir.klik)}</td><td class="r">${num(s.akhir.wa_klik)}</td></tr>`).join('')}
+        ${list.some((s) => s.akhir) ? `<table class="sx-tbl"><thead><tr><th>Situs</th><th>Bulan</th><th class="r">Klik</th><th class="r">Chat WA</th><th class="r">Lead</th></tr></thead><tbody>
+          ${list.filter((s) => s.akhir).map((s) => `<tr><td><b>${esc(s.nama || s.domain)}</b></td><td>${blnTeks(s.akhir.bulan)}</td><td class="r">${num(s.akhir.klik)}</td><td class="r">${num(s.akhir.wa_klik)}</td><td class="r">${num(s.akhir.lead)}</td></tr>`).join('')}
         </tbody></table>` : '<div class="sx-sub">Belum ada data bulanan.</div>'}
       </div>
       <div data-sec="laporan" class="sx-sec">
@@ -116,6 +122,9 @@
       ${f.id ? `<label>Status<select id="sx-aktif"><option value="true" ${f.aktif !== false ? 'selected' : ''}>Aktif</option><option value="false" ${f.aktif === false ? 'selected' : ''}>Berhenti</option></select></label>` : ''}
       <label class="full">Kata kunci dipantau (satu per baris, maks 50)<textarea id="sx-kk" rows="4" placeholder="paket umroh surabaya">${esc((f.kata_kunci || []).join('\n'))}</textarea></label>
       <label class="dua">Domain klik keluar = chat WA (regex)<input id="sx-pola" value="${esc(f.wa_pola || 'wa.me|api.whatsapp.com|whatsapp.com')}"></label>
+      <label class="dua">Halaman penting dicek kecepatan & indeks (URL lengkap, satu per baris, maks 5 — kosong = beranda)<textarea id="sx-hal" rows="3" placeholder="https://contoh.com/&#10;https://contoh.com/paket">${esc((f.halaman_penting || []).join('\n'))}</textarea></label>
+      <label>Kota target (posisi lokal, tahap 2)<input id="sx-kota" value="${esc(f.kota || '')}" placeholder="Surabaya"></label>
+      <label>Domain pesaing (tahap 2, satu per baris)<textarea id="sx-pes" rows="3" placeholder="pesaing.com">${esc((f.pesaing || []).join('\n'))}</textarea></label>
       <div class="full"><button class="sx-btn pri" onclick="sxSimpanSitus()" ${S.sibuk ? 'disabled' : ''}>Simpan situs</button><button class="sx-btn" onclick="sxForm(false)">Batal</button>
         <span class="sx-sub" style="margin-left:6px">Baseline = bulan sebelum SEO dimulai; semua angka laporan dibandingkan ke bulan ini.</span></div>
     </div>`;
@@ -129,12 +138,13 @@
     const base = s.baseline_bulan ? String(s.baseline_bulan).slice(0, 10) : null;
     const dariBulan = (() => { const d = new Date(bulan + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 5); return d.toISOString().slice(0, 10); })();
     const tren = bl.filter((r) => r.bulan >= dariBulan && r.bulan <= bulan).sort((a, b) => a.bulan.localeCompare(b.bulan))
-      .map((r) => ({ bulan: r.bulan, klik: r.klik, tayangan: r.tayangan, wa_klik: r.wa_klik, maps: (r.maps_telepon || 0) + (r.maps_rute || 0) }));
+      .map((r) => ({ bulan: r.bulan, klik: r.klik, tayangan: r.tayangan, wa_klik: r.wa_klik, telp_klik: r.telp_klik, form_kirim: r.form_kirim, lead: lead(r), maps: (r.maps_telepon || 0) + (r.maps_rute || 0) }));
     const kkIni = kk.filter((k) => String(k.bulan).slice(0, 10) === bulan).map((k) => {
       const a = base && kk.find((x) => String(x.bulan).slice(0, 10) === base && x.kata_kunci === k.kata_kunci);
       return { kata_kunci: k.kata_kunci, posisi: k.posisi, klik: k.klik, posisi_awal: a ? a.posisi : null };
     }).sort((a, b) => (a.posisi ?? 999) - (b.posisi ?? 999));
-    return { bulan, ini: cari(bulan), lalu: cari(lalu), baseline: base ? cari(base) : null, tren, kata_kunci: kkIni, kata_kunci_dipantau: (s.kata_kunci || []).length };
+    const halaman = (det.halaman || []).filter((h) => String(h.bulan).slice(0, 10) === bulan).sort((a, b) => (b.klik || 0) - (a.klik || 0)).slice(0, 5);
+    return { bulan, ini: cari(bulan), lalu: cari(lalu), baseline: base ? cari(base) : null, tren, kata_kunci: kkIni, kata_kunci_dipantau: (s.kata_kunci || []).length, halaman, teknis: det.teknis || [] };
   }
   const lap = () => (S.det.laporan || []).find((l) => String(l.bulan).slice(0, 10) === S.bulan) || null;
   const baris = (v) => String(v || '').split('\n').map((x) => x.trim()).filter(Boolean);
@@ -150,7 +160,7 @@
       <div data-sec="ringkasan">
         <div class="sx-kpis">
           <div class="sx-kpi"><b>${esc(s.nama || s.domain)}</b>${esc(s.domain)}</div>
-          ${terakhir ? `<div class="sx-kpi"><b>${num(terakhir.klik)}</b>Klik ${blnTeks(terakhir.bulan)}</div>${terakhir.posisi != null ? `<div class="sx-kpi"><b>${terakhir.posisi}</b>Posisi rata-rata</div>` : ''}<div class="sx-kpi"><b>${num(terakhir.wa_klik)}</b>Chat WA</div>` : ''}
+          ${terakhir ? `<div class="sx-kpi"><b>${num(terakhir.klik)}</b>Klik ${blnTeks(terakhir.bulan)}</div>${terakhir.posisi != null ? `<div class="sx-kpi"><b>${terakhir.posisi}</b>Posisi rata-rata</div>` : ''}<div class="sx-kpi"><b>${num(terakhir.wa_klik)}</b>Chat WA</div>${lead(terakhir) != null && (terakhir.telp_klik != null || terakhir.form_kirim != null) ? `<div class="sx-kpi"><b>${num(lead(terakhir))}</b>Lead (WA + telepon + formulir)</div>` : ''}` : ''}
         </div>
         ${terakhir ? '' : '<div class="sx-sub">Belum ada data bulanan untuk situs ini.</div>'}
         <div class="sx-sub">Sinkron terakhir: ${waktu(s.sinkron_at)}${s.sinkron_info ? ' — ' + esc(s.sinkron_info) : ''}. SEO mulai ${esc(s.mulai || '—')} · pembanding ${blnTeks(s.baseline_bulan) || '—'} · ${(s.kata_kunci || []).length} kata kunci dipantau.</div>
@@ -163,17 +173,20 @@
       </div>
 
       <div data-sec="bulanan" class="sx-sec"><h3>Data bulanan</h3>
-        <div class="sx-sub">Klik, tayangan, posisi: Search Console. Chat WA & sesi organik: GA4. Telepon, rute, ulasan: isi dari Google Business Profile › Performa, tiap awal bulan.</div>
+        <div class="sx-sub">Klik, tayangan, posisi, % HP: Search Console. Chat WA, telepon web, formulir, sesi organik: GA4 (telepon & formulir butuh event GA4 — kosong = belum dipasang). Telepon Maps, rute, ulasan: isi dari Google Business Profile › Performa, tiap awal bulan.</div>
         ${S.gbp ? formGbp() : ''}
-        <table class="sx-tbl"><thead><tr><th>Bulan</th><th class="r">Klik</th><th class="r">Tayangan</th><th class="r">Posisi</th><th class="r">Chat WA</th><th class="r">Sesi organik</th><th class="r">Telepon</th><th class="r">Rute</th><th class="r">Ulasan</th><th></th></tr></thead><tbody>
-        ${bl.length ? bl.map((r) => `<tr><td>${blnTeks(r.bulan)}${String(r.bulan).slice(0, 10) === String(s.baseline_bulan || '').slice(0, 10) ? ' <span class="sx-chip">baseline</span>' : ''}</td><td class="r">${num(r.klik)}</td><td class="r">${num(r.tayangan)}</td><td class="r">${r.posisi ?? '—'}</td><td class="r">${num(r.wa_klik)}</td><td class="r">${num(r.sesi_organik)}</td><td class="r">${num(r.maps_telepon)}</td><td class="r">${num(r.maps_rute)}</td><td class="r">${num(r.ulasan_jumlah)}${r.ulasan_rating ? ' ★' + r.ulasan_rating : ''}</td>
-          <td><button class="sx-btn" onclick="sxGbp('${String(r.bulan).slice(0, 10)}')">Isi Maps</button></td></tr>`).join('') : '<tr><td colspan="10" style="color:var(--sand-text2)">Belum ada data. Isi properti GSC/GA4 lalu klik Sinkron, atau isi data Maps.</td></tr>'}
+        <table class="sx-tbl"><thead><tr><th>Bulan</th><th class="r">Klik</th><th class="r">Tayangan</th><th class="r">Posisi</th><th class="r">% HP</th><th class="r">Chat WA</th><th class="r">Telp web</th><th class="r">Form</th><th class="r">Sesi organik</th><th class="r">Telp Maps</th><th class="r">Rute</th><th class="r">Ulasan</th><th></th></tr></thead><tbody>
+        ${bl.length ? bl.map((r) => `<tr><td>${blnTeks(r.bulan)}${String(r.bulan).slice(0, 10) === String(s.baseline_bulan || '').slice(0, 10) ? ' <span class="sx-chip">baseline</span>' : ''}</td><td class="r">${num(r.klik)}</td><td class="r">${num(r.tayangan)}</td><td class="r">${r.posisi ?? '—'}</td><td class="r">${r.klik_hp != null && r.klik ? Math.round(r.klik_hp / r.klik * 100) + '%' : '—'}</td><td class="r">${num(r.wa_klik)}</td><td class="r">${num(r.telp_klik)}</td><td class="r">${num(r.form_kirim)}</td><td class="r">${num(r.sesi_organik)}</td><td class="r">${num(r.maps_telepon)}</td><td class="r">${num(r.maps_rute)}</td><td class="r">${num(r.ulasan_jumlah)}${r.ulasan_rating ? ' ★' + r.ulasan_rating : ''}</td>
+          <td><button class="sx-btn" onclick="sxGbp('${String(r.bulan).slice(0, 10)}')">Isi Maps</button></td></tr>`).join('') : '<tr><td colspan="13" style="color:var(--sand-text2)">Belum ada data. Isi properti GSC/GA4 lalu klik Sinkron, atau isi data Maps.</td></tr>'}
         </tbody></table>
         <button class="sx-btn" style="margin-top:8px" onclick="sxGbp('${bulanLalu()}')">+ Isi data Maps bulan lain</button>
       </div>
 
       ${kkData.length ? `<div class="sx-sec" data-sec="bulanan"><h3>Posisi kata kunci · ${blnTeks(kkTerakhir)}</h3><div class="sx-sub">Posisi 1–10 = halaman pertama. Angka dalam kurung = posisi di bulan pembanding.</div>
         <div class="sx-kk">${kkData.map((k) => `<div><span>${esc(k.kata_kunci)}</span><span>${k.posisi_awal != null ? `<span style="color:var(--sand-text2)">(${Math.round(k.posisi_awal)})</span> ` : ''}<span class="${k.posisi <= 10 ? 'sx-p1' : ''}">${Math.round(k.posisi)}</span></span></div>`).join('')}</div></div>` : ''}
+
+      ${halSec(det)}
+      ${teknisSec(det)}
 
       <div data-sec="laporan" class="sx-sec"><h3>Laporan bulanan</h3>
         <div class="sx-sub">Angka diambil otomatis dari data bulanan. Tulis narasinya, lihat pratinjau PDF, lalu terbitkan. Setelah terbit, klien melihatnya di portal (menu Laporan SEO) dan bisa mengunduh PDF.</div>
@@ -191,6 +204,7 @@
           <div class="full">
             <button class="sx-btn pri" onclick="sxSimpanLaporan()" ${S.sibuk ? 'disabled' : ''}>Simpan draf</button>
             <button class="sx-btn" onclick="sxPratinjau()">Pratinjau PDF</button>
+            ${!L.id || L.status === 'draf' ? `<button class="sx-btn" onclick="sxDrafAi()" ${S.sibuk ? 'disabled' : ''} title="Claude menulis ringkasan, sorotan, rencana dari data bulan ini. Pekerjaan, target, keputusan, sesi tidak diubah.">Draf dengan Claude</button>` : ''}
             ${L.id && L.status === 'draf' ? `<label style="display:inline-flex;gap:5px;align-items:center;margin:0 8px;font-size:12px;color:var(--sand-text)"><input type="checkbox" id="sx-kirim" style="width:auto;margin:0"> kabari klien via WA</label><button class="sx-btn mer" onclick="sxTerbit(${L.id})" ${S.sibuk ? 'disabled' : ''}>Terbitkan ke portal klien</button>` : ''}
             ${L.id && L.status === 'terbit' ? `<button class="sx-btn" onclick="sxTarik(${L.id})" ${S.sibuk ? 'disabled' : ''}>Tarik dari portal</button>` : ''}
           </div>
@@ -198,6 +212,28 @@
         ${(det.laporan || []).length ? `<table class="sx-tbl" style="margin-top:6px"><thead><tr><th>Bulan</th><th>Status</th><th>Terbit</th><th></th></tr></thead><tbody>${det.laporan.map((l) => `<tr><td>${blnTeks(l.bulan)}</td><td><span class="sx-chip ${l.status === 'terbit' ? 'ok' : 'draf'}">${l.status}</span></td><td>${l.terbit_at ? waktu(l.terbit_at) : '—'}</td><td><button class="sx-btn" onclick="sxBulan('${String(l.bulan).slice(0, 7)}')">Buka</button></td></tr>`).join('')}</tbody></table>` : ''}
       </div>`;
     if (window.ccTerapkanTab) window.ccTerapkanTab('seo-klien');
+  }
+
+  function halSec(det) {
+    const h = det.halaman || [];
+    if (!h.length) return '';
+    const b = String(h[0].bulan).slice(0, 10), top = h.filter((x) => String(x.bulan).slice(0, 10) === b).slice(0, 10);
+    return `<div data-sec="kesehatan" class="sx-sec"><h3>Halaman teratas · ${blnTeks(b)}</h3><div class="sx-sub">Halaman yang paling banyak diklik dari Google (Search Console).</div>
+      <table class="sx-tbl"><thead><tr><th>Halaman</th><th class="r">Klik</th><th class="r">Tayangan</th><th class="r">Posisi</th></tr></thead><tbody>
+      ${top.map((x) => `<tr><td><a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--sand-text)">${esc(jalur(x.url))}</a></td><td class="r">${num(x.klik)}</td><td class="r">${num(x.tayangan)}</td><td class="r">${x.posisi ?? '—'}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }
+  function teknisSec(det) {
+    const t = det.teknis || [], s = det.situs;
+    return `<div data-sec="kesehatan" class="sx-sec"><div class="sx-head" style="margin-bottom:4px"><h3 style="flex:1">Kesehatan website</h3><button class="sx-btn" onclick="sxTeknis(${s.id})" ${S.sibuk ? 'disabled' : ''}>Cek kesehatan sekarang</button></div>
+      <div class="sx-sub">PageSpeed Insights (HP & desktop) + status indeks Google untuk halaman penting. Dicek otomatis bergilir tiap pagi, tiap halaman maks seminggu sekali. Skor ≥90 baik, 50–89 perlu perbaikan, &lt;50 buruk. LCP baik ≤2,5 dtk · INP ≤200 ms · CLS ≤0,1.</div>
+      ${t.length ? `<table class="sx-tbl"><thead><tr><th>Halaman</th><th>Perangkat</th><th class="r">Skor</th><th class="r">LCP</th><th class="r">INP</th><th class="r">CLS</th><th>Indeks Google</th><th>Dicek</th></tr></thead><tbody>
+      ${t.map((x) => `<tr><td>${esc(jalur(x.url))}</td><td>${x.perangkat === 'hp' ? 'HP' : 'Desktop'}</td><td class="r">${x.skor != null ? `<span class="sx-chip ${skorKelas(x.skor)}">${x.skor}</span>` : '—'}</td>
+        <td class="r">${ms(x.lcp_ms)}</td><td class="r">${x.inp_ms != null ? x.inp_ms + ' ms' : '—'}</td><td class="r">${x.cls ?? '—'}</td>
+        <td>${esc(x.indeks_status || (x.perangkat === 'hp' ? '—' : ''))}${x.galat ? `<br><span class="sx-chip no" title="${esc(x.galat)}">galat</span>` : ''}</td>
+        <td>${esc(String(x.tanggal || '').slice(0, 10))}${x.sumber === 'lab' ? ' <span class="sx-chip" title="Belum ada data pengguna Chrome untuk halaman ini — angka dari uji lab">lab</span>' : ''}</td></tr>`).join('')}
+      </tbody></table>` : '<div class="sx-sub">Belum dicek. Isi halaman penting di "Ubah situs" (atau biarkan kosong untuk beranda), lalu klik Cek kesehatan sekarang.</div>'}
+    </div>`;
   }
 
   function formGbp() {
@@ -257,7 +293,7 @@
     const base = v('sx-base');
     const body = { op: 'situs_simpan', id: f.id || null, layanan_id: f.layanan_id || null, wa: v('sx-wa'), nama: v('sx-nama'), domain: v('sx-domain'),
       gsc_property: v('sx-gsc'), ga4_property: v('sx-ga4'), mulai: v('sx-mulai'), baseline_bulan: base ? base + '-01' : '',
-      kata_kunci: baris(v('sx-kk')), wa_pola: v('sx-pola'), aktif: $('sx-aktif') ? $('sx-aktif').value === 'true' : undefined };
+      kata_kunci: baris(v('sx-kk')), wa_pola: v('sx-pola'), halaman_penting: baris(v('sx-hal')), kota: v('sx-kota'), pesaing: baris(v('sx-pes')), aktif: $('sx-aktif') ? $('sx-aktif').value === 'true' : undefined };
     const r = await jalankan(body, 'Situs disimpan.');
     if (r) { S.form = null; if (!S.id && r.id) { S.id = r.id; S.bulan = bulanLalu(); await muat(); } }
   };
@@ -297,6 +333,20 @@
     const kirim = !!($('sx-kirim') && $('sx-kirim').checked);   // baca sebelum simpan (simpan menggambar ulang form)
     if (!(await window.sxSimpanLaporan())) return;
     jalankan({ op: 'laporan_terbit', id, kirim_wa: kirim }, (r) => 'Laporan terbit di portal klien.' + (kirim ? (r.wa_terkirim ? ' WA pemberitahuan terkirim.' : ' WA gagal: ' + (r.wa_error || '')) : ''));
+  };
+  window.sxTeknis = function (id) {
+    jalankan({ op: 'teknis', id }, (r) => {
+      const h = r.hasil || [];
+      if (!h.length) return 'Semua halaman sudah dicek dalam 7 hari terakhir.';
+      const gagal = h.filter((x) => x.galat).length;
+      return `Dicek ${h.length} halaman×perangkat` + (gagal ? ` — ${gagal} bermasalah (lihat tanda galat)` : '.');
+    });
+  };
+  window.sxDrafAi = async function () {
+    const L = lap();
+    if (L && L.ringkasan && !confirm('Ringkasan, sorotan, dan rencana yang sudah ada akan diganti draf Claude. Lanjutkan?')) return;
+    if (!(await window.sxSimpanLaporan())) return;                          // simpan isian manual (pekerjaan, target) dulu agar dipakai Claude
+    jalankan({ op: 'draf_ai', situs_id: S.id, bulan: S.bulan }, 'Draf dari Claude siap. Periksa angka & kalimatnya sebelum menerbitkan.');
   };
   window.sxTarik = function (id) { jalankan({ op: 'laporan_tarik', id }, 'Laporan ditarik dari portal (kembali menjadi draf).'); };
 })();

@@ -5,7 +5,8 @@
  *   /api/agents/rawat → triase tiket helpdesk + draf balasan (login saja), body { ticket_id }
  *   /api/agents/iklan → Analis Meta Ads: analisis 7 hari sekarang (login saja, POST). Cron arah juga
  *                       mengerjakan analisis jadwal Senin yang masih antre (bila n8n NADI 7 belum aktif),
- *                       lalu sinkron data Google klien SEO (lib/seo.js).
+ *                       lalu sinkron data Google klien SEO (lib/seo.js): sore = sinkron GSC/GA4; pagi = cek kesehatan
+ *                       teknis bergilir (PageSpeed), dan tiap tanggal 3 pagi = draf laporan SEO bulan lalu oleh Claude.
  */
 const { sendJson } = require('../../lib/session');
 const { whoCalls } = require('../../lib/agents/common');
@@ -33,6 +34,14 @@ module.exports = async (req, res) => {
         const r = await seo.sinkronSemua({ batasMs: 20000 });
         if (r.hasil && r.hasil.length) console.log('[seo] sinkron:', r.hasil.map((h) => `${h.domain}:${h.ok ? 'ok' : h.info}`).join(' | '));
       } catch (e) { console.error('[seo] sinkron gagal:', e.message); }
+      else if (new Date().getUTCDate() === 3) try {                         // cron pagi tanggal 3: draf laporan SEO bulan lalu (Claude)
+        const r = await seo.drafBulanan({ batasMs: 18000 });
+        if (r.hasil.length) console.log('[seo] draf laporan:', r.hasil.map((h) => `${h.domain}:${h.ok ? 'ok' : h.info}`).join(' | '));
+      } catch (e) { console.error('[seo] draf laporan gagal:', e.message); }
+      else try {                                                            // cron pagi lain: cek kesehatan teknis bergilir
+        const r = await seo.cekTeknis({ batasMs: 18000, limit: 3 });
+        if (r.hasil.length) console.log('[seo] teknis:', r.hasil.map((h) => `${h.url} ${h.perangkat}:${h.galat || h.skor}`).join(' | '));
+      } catch (e) { console.error('[seo] teknis gagal:', e.message); }
     }
     return runArah(who, res, sendJson);
   }
