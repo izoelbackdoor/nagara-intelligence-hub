@@ -41,6 +41,7 @@ async function qtInit() {
 }
 
 function qtSetView(v) {
+  if (window.ccPilihTab && !window.ccTabLock) { window.ccPilihTab('penawaran', v); return; }
   document.querySelectorAll('#qt-views .crm-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   ['calc', 'list', 'settings'].forEach(k => { qtEl('qt-view-' + k).style.display = k === v ? '' : 'none'; });
   if (v === 'list') qtLoadList();
@@ -647,6 +648,7 @@ async function onLoad(quiet) {
 
 function onSetView(v) {
   on.view = v;
+  if (window.ccPilihTab && !window.ccTabLock) { window.ccPilihTab('outreach-nadi', v); return; }
   document.querySelectorAll('#on-views .crm-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   ['klien', 'brief', 'aktivitas'].forEach(k => { document.getElementById('on-view-' + k).style.display = k === v ? '' : 'none'; });
 }

@@ -103,6 +103,7 @@
     const kosong = L.filter((x) => x.sumber === 'manual' && !x.kadaluarsa && !x.paket).length;
     root.innerHTML = `
       ${S.err ? `<div class="lg-err">${esc(S.err)}</div>` : ''}
+      <div data-sec="ringkasan">
       <div class="lg-top">
         <div class="lg-kpi"><b>${L.length}</b>Alat & langganan dipantau</div>
         <div class="lg-kpi"><b style="color:${warn.length ? '#a14d00' : 'inherit'}">${warn.length}</b>Perlu perhatian</div>
@@ -116,8 +117,13 @@
         return `${esc(x.nama)} — ${bag.join(' · ')}`;
       }).join('<br>')}</div>` : ''}
       ${kosong ? `<div class="lg-meta" style="margin-bottom:10px">${kosong} langganan belum diisi paket/kedaluwarsanya — klik "Ubah" supaya peringatan bisa jalan. Saldo Anthropic, Vercel, Supabase, domain tidak bisa dibaca otomatis tanpa token admin; isi manual dari dashboard masing-masing.</div>` : ''}
+      <div id="rk-list-langganan"></div>
+      </div>
+      <div data-sec="daftar">
       <div class="lg-grid">${L.map(kartu).join('')}</div>
-      <div style="margin-top:14px"><button class="lg-btn" onclick="lgBaru()">+ Tambah langganan</button></div>`;
+      <div style="margin-top:14px"><button class="lg-btn" onclick="lgBaru()">+ Tambah langganan</button></div>
+      </div>`;
+    if (window.ccTerapkanTab) window.ccTerapkanTab('langganan');
   }
   async function muat(q) {
     try { S.d = await api('GET', null, q); S.err = ''; } catch (e) { S.err = 'Gagal memuat: ' + e.message; S.d = S.d || { daftar: [] }; }

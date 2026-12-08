@@ -88,14 +88,17 @@
     const grup = [...new Set(daftar.map((k) => k.kelompok))];
     root.innerHTML = `
       ${S.err ? `<div class="kl-err">${esc(S.err)}</div>` : ''}
+      <div data-sec="ringkasan">
       <div class="kl-kpis">
         <div class="kl-kpi"><b>${(d.klien || []).length}</b>Klien & calon (punya penawaran/proyek)</div>
         <div class="kl-kpi"><b>${rp(r.belum_bayar)}</b>Tagihan belum dibayar</div>
         <div class="kl-kpi"><b>${rp(r.lunas_30_hari)}</b>Lunas 30 hari terakhir</div>
         <div class="kl-kpi"><b>${r.akun || 0}</b>Akun portal aktif · <a href="${PORTAL}" target="_blank" rel="noopener">buka portal ↗</a></div>
       </div>
-      ${perfHtml(d)}
-      <div class="kl-sec">
+      <div id="rk-list-klien-layanan"></div>
+      </div>
+      <div data-sec="performa">${perfHtml(d)}</div>
+      <div class="kl-sec" data-sec="katalog">
         <h3>Katalog layanan NADI</h3>
         <div class="kl-sub">${siap} siap jual · ${soon} coming soon. Harga = harga "mulai"; angka final selalu dari penawaran. Sumber yang sama dipakai AI draft balasan (kb/pricing.md).</div>
         <div style="margin:-4px 0 10px"><button class="kl-btn" onclick="klFormPenawaranSemua()">Cetak penawaran semua paket siap jual</button><span class="kl-sub" style="margin-left:6px">Klik kartu layanan untuk detail & penawaran per paket.</span><div id="kl-pnw-semua"></div></div>
@@ -111,7 +114,7 @@
             <span class="k">${n.aktif || 0} klien aktif · <u>detail</u></span></div>`;
         }).join('')}</div></div>`).join('')}
       </div>
-      <div class="kl-sec">
+      <div class="kl-sec" data-sec="klien">
         <h3>Klien, layanan & tagihan</h3>
         <div class="kl-sub">Semua nomor yang punya proyek, penawaran terkirim, layanan, atau tagihan. Nomor-nomor ini bisa masuk ke portal dengan kode OTP WhatsApp.</div>
         ${(d.klien || []).length ? `<table class="kl-tbl"><thead><tr><th>Klien</th><th>Layanan</th><th>Tagihan</th><th>Portal</th><th></th></tr></thead><tbody>
@@ -128,6 +131,7 @@
         <div style="margin-top:12px"><button class="kl-btn" onclick="klForm('baru','layanan')">+ Klien baru (catat layanan)</button></div>
         ${S.buka === 'baru' ? formHtml(null) : ''}
       </div>`;
+    if (window.ccTerapkanTab) window.ccTerapkanTab('klien-layanan');
   }
 
   function perfHtml(d) {

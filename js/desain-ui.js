@@ -43,7 +43,6 @@ const DS_ALUR = [
 ];
 
 async function dsInit() {
-  if (!ds.data) dsSetView(ds.view);
   await dsLoad();
 }
 
@@ -62,6 +61,7 @@ async function dsLoad() {
 
 function dsSetView(v) {
   ds.view = v;
+  if (window.ccPilihTab && !window.ccTabLock) { window.ccPilihTab('desain', v); return; }
   document.querySelectorAll('#ds-views .crm-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   ['alur', 'tim', 'job', 'baru', 'aktivitas'].forEach(k => { dsEl('ds-view-' + k).style.display = k === v ? '' : 'none'; });
 }
