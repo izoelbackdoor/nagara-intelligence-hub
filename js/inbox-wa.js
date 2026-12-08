@@ -116,10 +116,16 @@
     root.dataset.siap = '1';
     root.innerHTML = `
       <div class="ibx-err" id="ibx-err"></div>
+      <div data-sec="ringkasan">
+        <div class="ibx-top">
+          <div class="ibx-kpi"><b id="ibx-k-unread">–</b>Belum dibaca</div>
+          <div class="ibx-kpi"><b id="ibx-k-serah">–</b>Perlu Anda</div>
+          <div class="ibx-kpi"><b id="ibx-k-7">–</b>Pesan 7 hari</div>
+        </div>
+        <div id="rk-list-inbox-wa"></div>
+      </div>
+      <div data-sec="percakapan">
       <div class="ibx-top">
-        <div class="ibx-kpi"><b id="ibx-k-unread">–</b>Belum dibaca</div>
-        <div class="ibx-kpi"><b id="ibx-k-serah">–</b>Perlu Anda</div>
-        <div class="ibx-kpi"><b id="ibx-k-7">–</b>Pesan 7 hari</div>
         <div class="ibx-global">
           <span>🤖 Nara balas otomatis</span>
           <button class="ibx-sw" id="ibx-g-sw" title="Saklar global Nara" onclick="ibxSetGlobal()"></button>
@@ -134,7 +140,9 @@
           <div class="ibx-list" id="ibx-list"><div class="ibx-empty">Memuat…</div></div>
         </div>
         <div class="ibx-main" id="ibx-main"></div>
+      </div>
       </div>`;
+    if (window.ccTerapkanTab) window.ccTerapkanTab('inbox-wa');
   }
 
   function renderTop() {

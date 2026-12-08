@@ -40,7 +40,6 @@ const PR_ALUR = [
 ];
 
 async function prInit() {
-  if (!pr.data) prSetView(pr.view);
   await prLoad();
 }
 
@@ -59,6 +58,7 @@ async function prLoad() {
 
 function prSetView(v) {
   pr.view = v;
+  if (window.ccPilihTab && !window.ccTabLock) { window.ccPilihTab('produksi', v); return; }
   document.querySelectorAll('#pr-views .crm-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   ['alur', 'tim', 'proyek', 'aktivitas'].forEach(k => { prEl('pr-view-' + k).style.display = k === v ? '' : 'none'; });
 }

@@ -959,6 +959,20 @@
   .cc-subnav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; padding-bottom:10px; border-bottom:1px solid var(--sand-border, rgba(0,0,0,.08)); }
   .cc-subnav-btn { background:transparent; border:1px solid var(--sand-border, rgba(0,0,0,.12)); color:var(--sand-text2, #555); border-radius:20px; padding:6px 14px; font:600 12.5px inherit; font-family:inherit; cursor:pointer; }
   .cc-subnav-btn.active { background:var(--ink, #241e1a); border-color:var(--ink, #241e1a); color:#fff; }
+  [data-sec][hidden] { display: none !important; }
+  .rk-panel { margin-bottom: 4px; }
+  .rk-recent { margin-top: 12px; }
+  .rk-recent h3 { font-family: 'Space Grotesk', sans-serif; font-size: 14px; margin: 0 0 8px; color: var(--sand-text); }
+  .rk-item { background: var(--sand-card); border: 1px solid var(--sand-border); border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; font-size: 13px; color: var(--sand-text); line-height: 1.4; }
+  .rk-kosong { font-size: 13px; color: var(--sand-text2); }
+  /* Tab bagian halaman pindah ke #cc-subnav; tombol tab lama di dalam halaman disembunyikan. */
+  #pr-views > .crm-view-btn,
+  #ds-views > .crm-view-btn,
+  #on-views > .crm-view-btn,
+  #qt-views > .crm-view-btn,
+  #page-portfolio .pf-tabs,
+  #page-business-unit .pf-tabs,
+  #page-crm-pipeline > .crm-views { display: none !important; }
   .hd-nav-badge { display:inline-block; min-width:18px; padding:1px 6px; border-radius:10px; background: var(--brand-red); color:#fff; font-size:10.5px; text-align:center; margin-left:auto; }
   .hd-inbox { grid-template-columns: 340px 1fr; min-height: 560px; }
   .hd-inbox .wa-list, .hd-inbox .wa-thread { max-height: 680px; }
@@ -1336,11 +1350,16 @@
     </div>
 
     <div class="nav-section">
-      <!-- Menu digabung per tim (MENU_GROUPS). Grup dengan >1 halaman: dropdown di sini + tab di atas halaman. -->
-      <button class="nav-item" id="nav-hari-ini" onclick="showPage('hari-ini')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        Hari Ini <span id="hi-nav-badge" class="hd-nav-badge" style="display:none"></span>
-      </button>
+      <!-- Setiap menu samping dropdown yang sama (MENU_GROUPS). Tab di atas halaman = bagian halaman yang sedang terbuka. -->
+      <div class="nav-group" id="nav-group-hari">
+        <button type="button" class="nav-item nav-group-btn" id="nav-g-hari" aria-expanded="false" aria-controls="nav-sub-hari" onclick="ccToggleGroup('hari')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="nav-item-label">Hari Ini</span>
+          <span id="hi-nav-badge" class="hd-nav-badge" style="display:none"></span>
+          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-sub" id="nav-sub-hari" role="group" aria-label="Hari Ini"></div>
+      </div>
       <div class="nav-group" id="nav-group-ngi">
         <button type="button" class="nav-item nav-group-btn" id="nav-g-ngi" aria-expanded="false" aria-controls="nav-sub-ngi" onclick="ccToggleGroup('ngi')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
@@ -1349,10 +1368,14 @@
         </button>
         <div class="nav-sub" id="nav-sub-ngi" role="group" aria-label="Overview NGI"></div>
       </div>
-      <button class="nav-item" id="nav-g-kantor" onclick="showPage('ai-orchestration')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><rect x="9" y="12" width="6" height="9"/></svg>
-        Kantor AI
-      </button>
+      <div class="nav-group" id="nav-group-kantor">
+        <button type="button" class="nav-item nav-group-btn" id="nav-g-kantor" aria-expanded="false" aria-controls="nav-sub-kantor" onclick="ccToggleGroup('kantor')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><rect x="9" y="12" width="6" height="9"/></svg>
+          <span class="nav-item-label">Kantor AI</span>
+          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-sub" id="nav-sub-kantor" role="group" aria-label="Kantor AI"></div>
+      </div>
       <div class="nav-group" id="nav-group-sales">
         <button type="button" class="nav-item nav-group-btn" id="nav-g-sales" aria-expanded="false" aria-controls="nav-sub-sales" onclick="ccToggleGroup('sales')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
@@ -1361,14 +1384,23 @@
         </button>
         <div class="nav-sub" id="nav-sub-sales" role="group" aria-label="Sales NADI"></div>
       </div>
-      <button class="nav-item" id="nav-produksi" onclick="showPage('produksi')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-        Tim Produksi
-      </button>
-      <button class="nav-item" id="nav-desain" onclick="showPage('desain')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
-        Studio Desain <span id="ds-nav-badge" class="hd-nav-badge" style="display:none"></span>
-      </button>
+      <div class="nav-group" id="nav-group-produksi">
+        <button type="button" class="nav-item nav-group-btn" id="nav-g-produksi" aria-expanded="false" aria-controls="nav-sub-produksi" onclick="ccToggleGroup('produksi')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span class="nav-item-label">Tim Produksi</span>
+          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-sub" id="nav-sub-produksi" role="group" aria-label="Tim Produksi"></div>
+      </div>
+      <div class="nav-group" id="nav-group-desain">
+        <button type="button" class="nav-item nav-group-btn" id="nav-g-desain" aria-expanded="false" aria-controls="nav-sub-desain" onclick="ccToggleGroup('desain')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+          <span class="nav-item-label">Studio Desain</span>
+          <span id="ds-nav-badge" class="hd-nav-badge" style="display:none"></span>
+          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-sub" id="nav-sub-desain" role="group" aria-label="Studio Desain"></div>
+      </div>
       <div class="nav-group" id="nav-group-konten">
         <button type="button" class="nav-item nav-group-btn" id="nav-g-konten" aria-expanded="false" aria-controls="nav-sub-konten" onclick="ccToggleGroup('konten')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
@@ -1378,10 +1410,15 @@
         </button>
         <div class="nav-sub" id="nav-sub-konten" role="group" aria-label="Konten dan Marketing"></div>
       </div>
-      <button class="nav-item" id="nav-helpdesk" onclick="showPage('helpdesk')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-        Helpdesk <span id="hd-nav-badge" class="hd-nav-badge" style="display:none"></span>
-      </button>
+      <div class="nav-group" id="nav-group-helpdesk">
+        <button type="button" class="nav-item nav-group-btn" id="nav-g-helpdesk" aria-expanded="false" aria-controls="nav-sub-helpdesk" onclick="ccToggleGroup('helpdesk')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span class="nav-item-label">Helpdesk</span>
+          <span id="hd-nav-badge" class="hd-nav-badge" style="display:none"></span>
+          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-sub" id="nav-sub-helpdesk" role="group" aria-label="Helpdesk"></div>
+      </div>
     </div>
 
     <div class="sidebar-bottom">
@@ -1429,27 +1466,45 @@
       <div id="hi-error" class="aio-mock-banner" style="display:none"></div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="flex:1"></span>
         <span class="crm-sub" id="hi-updated"></span><button class="vo-btn" onclick="hiLoad()">↻ Muat ulang</button></div>
-      <div class="aio-kpis" id="hi-kpis"></div>
-      <div class="hi-h">Putuskan di sini — Produksi &amp; follow-up Sales</div>
-      <div class="hi-grid" id="hi-keputusan"></div>
-      <div class="hi-h">Menunggu Anda di tim lain</div>
-      <div id="hi-lain"></div>
-      <div id="hi-masalah-wrap" style="display:none">
-        <div class="hi-h" style="color:#c0392b">Masalah 7 hari terakhir</div>
-        <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Waktu</th><th>Meja</th><th>Tugas</th><th>Status</th></tr></thead><tbody id="hi-masalah"></tbody></table></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-kpis" id="hi-kpis"></div>
+        <div id="rk-list-hari-ini"></div>
       </div>
-      <div class="hi-h">Meeting</div>
-      <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Waktu</th><th>Calon klien</th><th>Platform</th><th>Link</th><th>Riset</th></tr></thead><tbody id="hi-meeting"></tbody></table></div>
-      <div class="hi-h">Proyek produksi</div>
-      <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Kode</th><th>Klien</th><th>Status</th><th>Tugas</th><th>Uji</th><th>Target</th><th></th></tr></thead><tbody id="hi-proyek"></tbody></table></div>
-      <div class="hi-h">Agen & biaya token</div>
-      <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Unit</th><th>Agen</th><th>Status</th><th style="text-align:right">Hari ini / budget</th><th style="text-align:right">7 hari</th><th style="text-align:right">Antre</th><th style="text-align:right">Gagal</th></tr></thead><tbody id="hi-biaya"></tbody></table></div>
+      <div data-sec="keputusan">
+        <div class="hi-h">Putuskan di sini — Produksi &amp; follow-up Sales</div>
+        <div class="hi-grid" id="hi-keputusan"></div>
+      </div>
+      <div data-sec="lain">
+        <div class="hi-h">Menunggu Anda di tim lain</div>
+        <div id="hi-lain"></div>
+      </div>
+      <div data-sec="masalah">
+        <div id="hi-masalah-wrap" style="display:none">
+          <div class="hi-h" style="color:#c0392b">Masalah 7 hari terakhir</div>
+          <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Waktu</th><th>Meja</th><th>Tugas</th><th>Status</th></tr></thead><tbody id="hi-masalah"></tbody></table></div>
+        </div>
+      </div>
+      <div data-sec="meeting">
+        <div class="hi-h">Meeting</div>
+        <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Waktu</th><th>Calon klien</th><th>Platform</th><th>Link</th><th>Riset</th></tr></thead><tbody id="hi-meeting"></tbody></table></div>
+      </div>
+      <div data-sec="proyek">
+        <div class="hi-h">Proyek produksi</div>
+        <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Kode</th><th>Klien</th><th>Status</th><th>Tugas</th><th>Uji</th><th>Target</th><th></th></tr></thead><tbody id="hi-proyek"></tbody></table></div>
+      </div>
+      <div data-sec="biaya">
+        <div class="hi-h">Agen &amp; biaya token</div>
+        <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Unit</th><th>Agen</th><th>Status</th><th style="text-align:right">Hari ini / budget</th><th style="text-align:right">7 hari</th><th style="text-align:right">Antre</th><th style="text-align:right">Gagal</th></tr></thead><tbody id="hi-biaya"></tbody></table></div>
+      </div>
     </div>
 
     <!-- ─── Page: Tim Produksi (js/produksi-ui.js) — alur, tim & jobdesk, proyek, hasil kerja ─── -->
     <div id="page-produksi" class="page-section">
       <div id="pr-error" class="aio-mock-banner" style="display:none"></div>
-      <div class="aio-kpis" id="pr-kpis"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-kpis" id="pr-kpis"></div>
+        <div id="rk-list-produksi"></div>
+      </div>
       <div class="crm-views" id="pr-views">
         <button class="crm-view-btn active" data-view="alur" onclick="prSetView('alur')">Alur kerja</button>
         <button class="crm-view-btn" data-view="tim" onclick="prSetView('tim')">Tim &amp; jobdesk</button>
@@ -1459,7 +1514,7 @@
         <span class="crm-sub" id="pr-updated" style="align-self:center"></span>
         <button class="vo-btn" style="margin:0 0 6px 8px" onclick="prLoad()">↻ Muat ulang</button>
       </div>
-      <div id="pr-view-alur">
+      <div id="pr-view-alur" data-sec="alur">
         <div class="hi-muted" style="margin:4px 0 14px">Dari Deal sampai serah terima. 🔑 = titik keputusan Anda (muncul di halaman Hari Ini + Telegram). ⚙️ = berjalan otomatis. Angka = jumlah yang sedang di tahap itu.</div>
         <div class="pr-flow" id="pr-alur"></div>
         <div class="hi-h">Cara kerjanya</div>
@@ -1470,12 +1525,12 @@
           <div class="pr-agent"><b>Batasan saat ini</b><div class="pr-isi" style="margin-top:6px">Penguji membaca halaman (belum klik/isi form); skenario itu masuk cek manual saat UAT. Preview Vercel harus bisa dibuka publik. Brief Final, arsip Google Drive, BAST & invoice masih manual.</div></div>
         </div>
       </div>
-      <div id="pr-view-tim" style="display:none"><div class="pr-agents" id="pr-tim"></div></div>
-      <div id="pr-view-proyek" style="display:none">
+      <div id="pr-view-tim" data-sec="tim" style="display:none"><div class="pr-agents" id="pr-tim"></div></div>
+      <div id="pr-view-proyek" data-sec="proyek" style="display:none">
         <label class="hi-muted" style="display:inline-flex;gap:6px;align-items:center;margin-bottom:10px"><input type="checkbox" onchange="pr.semua=this.checked;prRenderProyek()"> tampilkan selesai/batal (termasuk contoh uji coba)</label>
         <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Kode</th><th>Klien</th><th>Tahap</th><th>Tugas</th><th>Uji</th><th>Jadwal</th><th style="text-align:right">Biaya</th><th></th></tr></thead><tbody id="pr-proyek"></tbody></table></div>
       </div>
-      <div id="pr-view-aktivitas" style="display:none">
+      <div id="pr-view-aktivitas" data-sec="aktivitas" style="display:none">
         <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Waktu</th><th>Agen</th><th>Level</th><th>Kejadian</th></tr></thead><tbody id="pr-akt"></tbody></table></div>
       </div>
     </div>
@@ -1484,7 +1539,10 @@
     <div id="page-desain" class="page-section">
       <div id="ds-error" class="aio-mock-banner" style="display:none"></div>
       <div id="ds-warn"></div>
-      <div class="aio-kpis" id="ds-kpis"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-kpis" id="ds-kpis"></div>
+        <div id="rk-list-desain"></div>
+      </div>
       <div class="crm-views" id="ds-views">
         <button class="crm-view-btn active" data-view="alur" onclick="dsSetView('alur')">Alur kerja</button>
         <button class="crm-view-btn" data-view="tim" onclick="dsSetView('tim')">Tim &amp; jobdesk</button>
@@ -1495,7 +1553,7 @@
         <span class="crm-sub" id="ds-updated" style="align-self:center"></span>
         <button class="vo-btn" style="margin:0 0 6px 8px" onclick="dsLoad()">↻ Muat ulang</button>
       </div>
-      <div id="ds-view-alur">
+      <div id="ds-view-alur" data-sec="alur">
         <div class="hi-muted" style="margin:4px 0 14px">Dari permintaan sampai link desain diterima klien. 🔑 = titik keputusan Anda (muncul di Hari Ini + Telegram). ⚙️ = berjalan otomatis. Angka = jumlah yang sedang di tahap itu.</div>
         <div class="pr-flow" id="ds-alur"></div>
         <div class="hi-h">Cara kerjanya</div>
@@ -1507,12 +1565,12 @@
         </div>
         <div class="hi-muted" style="margin-top:10px" id="ds-atur"></div>
       </div>
-      <div id="ds-view-tim" style="display:none"><div class="pr-agents" id="ds-tim"></div></div>
-      <div id="ds-view-job" style="display:none">
+      <div id="ds-view-tim" data-sec="tim" style="display:none"><div class="pr-agents" id="ds-tim"></div></div>
+      <div id="ds-view-job" data-sec="job" style="display:none">
         <label class="hi-muted" style="display:inline-flex;gap:6px;align-items:center;margin-bottom:10px"><input type="checkbox" onchange="ds.semua=this.checked;dsRenderJob()"> tampilkan selesai/ditolak</label>
         <div class="ds-joblist" id="ds-job"></div>
       </div>
-      <div id="ds-view-baru" style="display:none">
+      <div id="ds-view-baru" data-sec="baru" style="display:none">
         <div class="hi-card" style="max-width:760px">
           <div class="hi-h" style="margin-top:0">Job desain baru</div>
           <div class="hi-muted">Dikirim ke Art Director. Hasil kembali ke menu ini untuk Anda setujui sebelum apa pun dikirim ke klien.</div>
@@ -1538,7 +1596,7 @@
           <div class="hi-aksi-row" style="align-items:center"><button class="vo-btn hi-utama" onclick="dsKirimJob(this)">Kirim ke Art Director</button><span class="hi-muted" id="ds-f-hasil"></span></div>
         </div>
       </div>
-      <div id="ds-view-aktivitas" style="display:none">
+      <div id="ds-view-aktivitas" data-sec="aktivitas" style="display:none">
         <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Waktu</th><th>Agen</th><th>Level</th><th>Kejadian</th></tr></thead><tbody id="ds-akt"></tbody></table></div>
       </div>
     </div>
@@ -1549,9 +1607,12 @@
       <div id="kt-warn"></div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="flex:1"></span>
         <span class="crm-sub" id="kt-updated"></span><button class="vo-btn" onclick="ktLoad()">↻ Muat ulang</button></div>
-      <div class="aio-kpis" id="kt-kpis"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-kpis" id="kt-kpis"></div>
+        <div id="rk-list-konten"></div>
+      </div>
       <div class="kt-atas">
-        <div class="hi-card">
+        <div class="hi-card" data-sec="minta">
           <div class="hi-h" style="margin-top:0">Minta materi</div>
           <div class="hi-muted">Langsung ke penulis per kanal (tanpa menunggu rencana mingguan). Draf kembali ke halaman ini untuk Anda setujui; visual dikerjakan Studio Desain setelah disetujui.</div>
           <div class="hd-form">
@@ -1568,7 +1629,7 @@
             <span class="hi-muted" id="kt-f-total"></span></div>
           <div class="hi-muted" style="margin-top:6px">Aturan tetap berlaku: tanpa kata AI, tanpa harga/diskon, tanpa klaim yang tidak bisa dibuktikan. Satu materi per hari mulai tanggal di atas.</div>
         </div>
-        <div style="display:grid;gap:12px">
+        <div style="display:grid;gap:12px" data-sec="rencana">
           <div class="hi-card">
             <div class="hi-h" style="margin-top:0">Rencana mingguan</div>
             <div id="kt-mingguan"></div>
@@ -1579,10 +1640,14 @@
           </div>
         </div>
       </div>
-      <div class="hi-h">Konten</div>
-      <div id="kt-batch"></div>
-      <div class="hi-h">Tim konten &amp; Studio Desain</div>
-      <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Unit</th><th>Agen</th><th>Status</th><th style="text-align:right">Antre</th><th>Terakhir kerja</th><th style="text-align:right">Hari ini / budget</th><th style="text-align:right">Gagal 7h</th></tr></thead><tbody id="kt-tim"></tbody></table></div>
+      <div data-sec="konten">
+        <div class="hi-h">Konten</div>
+        <div id="kt-batch"></div>
+      </div>
+      <div data-sec="tim">
+        <div class="hi-h">Tim konten &amp; Studio Desain</div>
+        <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Unit</th><th>Agen</th><th>Status</th><th style="text-align:right">Antre</th><th>Terakhir kerja</th><th style="text-align:right">Hari ini / budget</th><th style="text-align:right">Gagal 7h</th></tr></thead><tbody id="kt-tim"></tbody></table></div>
+      </div>
       <div id="kt-toast" class="kt-toast" style="display:none"></div>
     </div>
 
@@ -1594,18 +1659,21 @@
       <div id="ov-loading" class="pf-loading">Memuat data portfolio…</div>
       <div id="ov-content" style="display:none;">
 
-        <div class="ov-cards">
-          <div class="ov-card"><div class="ov-num" id="ov-num-aktif">—</div><div class="ov-label">Produk Aktif</div></div>
-          <div class="ov-card"><div class="ov-num" id="ov-num-akan-datang">—</div><div class="ov-label">Akan Datang</div></div>
-          <div class="ov-card"><div class="ov-num" id="ov-num-live">—</div><div class="ov-label">Live/Deployed (teknis)</div></div>
-          <div class="ov-card"><div class="ov-num" id="ov-num-days">—</div><div class="ov-label">Hari ke rapat semester</div></div>
+        <div data-sec="ringkasan">
+          <div class="ov-cards">
+            <div class="ov-card"><div class="ov-num" id="ov-num-aktif">—</div><div class="ov-label">Produk Aktif</div></div>
+            <div class="ov-card"><div class="ov-num" id="ov-num-akan-datang">—</div><div class="ov-label">Akan Datang</div></div>
+            <div class="ov-card"><div class="ov-num" id="ov-num-live">—</div><div class="ov-label">Live/Deployed (teknis)</div></div>
+            <div class="ov-card"><div class="ov-num" id="ov-num-days">—</div><div class="ov-label">Hari ke rapat semester</div></div>
+          </div>
+          <div class="ov-band" id="ov-band">—</div>
+          <div class="ov-flag" id="ov-flag" style="display:none;"></div>
         </div>
 
-        <div class="ov-band" id="ov-band">—</div>
-        <div class="ov-flag" id="ov-flag" style="display:none;"></div>
-
-        <div class="ov-section-title">Status per Business Unit</div>
-        <div id="ov-units"></div>
+        <div data-sec="unit">
+          <div class="ov-section-title">Status per Business Unit</div>
+          <div id="ov-units"></div>
+        </div>
 
       </div>
     </div><!-- /page-overview -->
@@ -1619,12 +1687,19 @@
       <div id="pf-loading" class="pf-loading">Memuat data portfolio…</div>
       <div id="pf-content" style="display:none;">
 
-        <div class="pf-tabs">
-          <button class="pf-tab active" id="pf-tab-validation" onclick="pfSwitchTab('validation')">By Validation Status</button>
-          <button class="pf-tab" id="pf-tab-status" onclick="pfSwitchTab('status')">By Status Teknis</button>
+        <div data-sec="ringkasan" class="rk-panel">
+          <div id="rk-kpi-portfolio"></div>
+          <div id="rk-list-portfolio"></div>
         </div>
-        <div class="pf-kanban" id="pf-kanban"></div>
+        <div data-sec="validasi status">
+          <div class="pf-tabs">
+            <button class="pf-tab active" id="pf-tab-validation" onclick="pfSwitchTab('validation')">By Validation Status</button>
+            <button class="pf-tab" id="pf-tab-status" onclick="pfSwitchTab('status')">By Status Teknis</button>
+          </div>
+          <div class="pf-kanban" id="pf-kanban"></div>
+        </div>
 
+        <div data-sec="produk">
         <div class="pf-section-title">Semua Produk</div>
         <div class="pf-filter-row">
           <label class="pf-filter-label">Filter Business Unit:</label>
@@ -1640,6 +1715,7 @@
             </tr></thead>
             <tbody id="pf-table-body"></tbody>
           </table>
+        </div>
         </div>
       </div>
     </div>
@@ -1666,6 +1742,10 @@
       <div id="bum-loading" class="pf-loading">Memuat data portfolio…</div>
       <div id="bum-content" style="display:none;">
 
+        <div data-sec="ringkasan" class="rk-panel">
+          <div id="rk-kpi-business-unit"></div>
+        </div>
+        <div data-sec="nadi foam tukang esbatu internal">
         <div class="pf-tabs" id="bum-tabs">
           <button class="pf-tab active" data-unit="NADI" onclick="bumSwitchTab('NADI')">NADI</button>
           <button class="pf-tab" data-unit="Foam &amp; Fold" onclick="bumSwitchTab('Foam &amp; Fold')">Foam &amp; Fold</button>
@@ -1689,15 +1769,20 @@
 
         <div class="pf-section-title">Produk di Unit Ini</div>
         <div id="bum-product-list"></div>
+        </div>
 
       </div>
     </div>
 
     <!-- ─── Page: AI Agent Orchestration ─── -->
     <div id="page-ai-orchestration" class="page-section">
-      <div class="aio-actions"><button class="aio-btn" id="aio-brief-btn" onclick="aioAskBrief()">🧭 Minta brief dari Arah</button><span id="aio-brief-note"></span></div>
-      <div class="aio-kpis" id="aio-kpis"></div>
       <div id="aio-error" class="aio-mock-banner" style="display:none"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-actions"><button class="aio-btn" id="aio-brief-btn" onclick="aioAskBrief()">🧭 Minta brief dari Arah</button><span id="aio-brief-note"></span></div>
+        <div class="aio-kpis" id="aio-kpis"></div>
+        <div id="rk-list-ai-orchestration"></div>
+      </div>
+      <div data-sec="agen">
       <h3 class="aio-h">Karyawan AI</h3>
       <div class="pf-table-wrap">
         <table class="pf-table">
@@ -1705,12 +1790,15 @@
           <tbody id="aio-agents-body"><tr><td colspan="6">Memuat…</td></tr></tbody>
         </table>
       </div>
+      </div>
+      <div data-sec="log">
       <h3 class="aio-h">Log aktivitas</h3>
       <div class="pf-table-wrap">
         <table class="pf-table">
           <thead><tr><th>Waktu</th><th>Agen</th><th>Level</th><th>Pesan</th></tr></thead>
           <tbody id="aio-table-body"><tr><td colspan="4">Memuat…</td></tr></tbody>
         </table>
+      </div>
       </div>
     </div>
 
@@ -1741,6 +1829,16 @@
       </div>
       <div id="crm-view-convo" style="display:none"></div><!-- Percakapan WA lama dipindah ke halaman Inbox WA (5 Des 2026) -->
       <div id="crm-view-leads">
+      <div id="crm-error" class="aio-mock-banner" style="display:none"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-kpis" id="crm-kpis"></div>
+        <div id="rk-list-crm-pipeline"></div>
+      </div>
+      <div data-sec="antrean">
+      <h3 class="aio-h">Antrean persetujuan pesan <span class="crm-sub">— tidak ada pesan terkirim sebelum Anda klik “Setujui &amp; kirim” · maks 20/hari</span></h3>
+      <div id="crm-queue" class="crm-queue"><div class="pf-card-empty">Memuat…</div></div>
+      </div>
+      <div data-sec="calon">
       <div class="crm-tabs" id="crm-tabs">
         <button class="vo-btn active" data-product="nadi" onclick="crmSetProduct(this)">NADI · UMKM</button>
         <button class="vo-btn" data-product="edukit" onclick="crmSetProduct(this)">Nagara EduKit · Lembaga Training</button>
@@ -1751,12 +1849,6 @@
         <button class="aio-btn" id="crm-usul-sel-btn" onclick="crmUsul(true)" disabled>✍️ Buat draf untuk yang dipilih (0)</button>
         <span id="crm-note"></span>
       </div>
-      <div id="crm-error" class="aio-mock-banner" style="display:none"></div>
-      <div class="aio-kpis" id="crm-kpis"></div>
-
-      <h3 class="aio-h">Antrean persetujuan pesan <span class="crm-sub">— tidak ada pesan terkirim sebelum Anda klik “Setujui &amp; kirim” · maks 20/hari</span></h3>
-      <div id="crm-queue" class="crm-queue"><div class="pf-card-empty">Memuat…</div></div>
-
       <h3 class="aio-h" style="margin-top:1.5rem">Calon klien <span class="crm-sub">— diurutkan skor tertinggi</span></h3>
       <div class="crm-filters">
         <input id="crm-q" type="search" placeholder="Cari nama / kota…" oninput="crmDebounce()">
@@ -1772,12 +1864,16 @@
       <div class="crm-selbar" id="crm-selbar"><span id="crm-selbar-n"></span><span id="crm-selbar-msg" class="crm-selbar-msg"></span><button class="aio-btn" style="background:#25a35a" onclick="crmUsul(true)">✍️ Buat draf WA</button><button class="crm-btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.35)" onclick="crm.sel.clear();crmLoad()">Batal</button></div>
       <div class="crm-pager"><button class="vo-btn" onclick="crmPage(-1)">‹ Sebelumnya</button><span id="crm-page-note"></span><button class="vo-btn" onclick="crmPage(1)">Berikutnya ›</button></div>
       </div>
+      </div>
     </div>
 
     <!-- ─── Page: Outreach & Brief NADI (js/sales-ui.js) — data dari n8n/Fonnte/brief.nagaraku.id ─── -->
     <div id="page-outreach-nadi" class="page-section">
       <div id="on-error" class="aio-mock-banner" style="display:none"></div>
-      <div class="aio-kpis" id="on-kpis"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-kpis" id="on-kpis"></div>
+        <div id="rk-list-outreach-nadi"></div>
+      </div>
       <div class="crm-views" id="on-views">
         <button class="crm-view-btn active" data-view="klien" onclick="onSetView('klien')">Calon klien</button>
         <button class="crm-view-btn" data-view="brief" onclick="onSetView('brief')">Brief &amp; penawaran <span id="on-badge-brief" class="crm-badge" style="display:none"></span></button>
@@ -1786,17 +1882,17 @@
         <span class="crm-sub" id="on-updated" style="align-self:center"></span>
         <button class="vo-btn" style="margin:0 0 6px 8px" onclick="onLoad()">↻ Muat ulang</button>
       </div>
-      <div id="on-view-klien">
+      <div id="on-view-klien" data-sec="klien">
         <div class="crm-filters" style="margin-bottom:10px">
           <select id="on-f-tahap" onchange="onRender()"><option value="">Semua tahap</option></select>
           <input id="on-q" type="search" placeholder="Cari nama / kategori…" oninput="onRender()">
         </div>
         <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Calon klien</th><th>Tahap</th><th>Dipegang</th><th>Dihubungi</th><th>Balasan terakhir klien</th><th></th></tr></thead><tbody id="on-klien-body"></tbody></table></div>
       </div>
-      <div id="on-view-brief" style="display:none">
+      <div id="on-view-brief" data-sec="brief" style="display:none">
         <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Masuk</th><th>Usaha</th><th>Proyek</th><th>Status</th><th style="text-align:right">Penawaran</th><th style="text-align:right">Bottom</th><th>Anggaran klien</th><th>Lanjut via</th><th></th></tr></thead><tbody id="on-brief-body"></tbody></table></div>
       </div>
-      <div id="on-view-aktivitas" style="display:none">
+      <div id="on-view-aktivitas" data-sec="aktivitas" style="display:none">
         <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Waktu</th><th>Calon klien</th><th>Jenis</th><th>Keterangan</th></tr></thead><tbody id="on-akt-body"></tbody></table></div>
       </div>
     </div>
@@ -1809,8 +1905,12 @@
         <button class="crm-view-btn" data-view="settings" onclick="qtSetView('settings')">Pengaturan harga</button>
       </div>
       <div id="qt-error" class="aio-mock-banner" style="display:none"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-kpis" id="qt-kpis"></div>
+        <div id="rk-list-penawaran"></div>
+      </div>
 
-      <div id="qt-view-calc">
+      <div id="qt-view-calc" data-sec="calc">
         <div class="qt-grid">
           <div class="qt-main">
             <div class="qt-card">
@@ -1872,8 +1972,7 @@
         </div>
       </div>
 
-      <div id="qt-view-list" style="display:none">
-        <div class="aio-kpis" id="qt-kpis"></div>
+      <div id="qt-view-list" data-sec="list" style="display:none">
         <h3 class="aio-h">Menunggu persetujuan kirim <span class="crm-sub">— penawaran terkirim ke klien hanya setelah Anda klik “Setujui &amp; kirim WA”</span></h3>
         <div id="qt-queue" class="crm-queue" style="margin-bottom:1.5rem"><div class="pf-card-empty">Memuat…</div></div>
         <div class="crm-filters">
@@ -1884,7 +1983,7 @@
         <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>No.</th><th>Klien</th><th>Paket</th><th class="num">Harga</th><th class="num">Per tahun</th><th>Status</th><th>Berlaku s.d.</th><th>Aksi</th></tr></thead><tbody id="qt-list-body"><tr><td colspan="8">Memuat…</td></tr></tbody></table></div>
       </div>
 
-      <div id="qt-view-settings" style="display:none">
+      <div id="qt-view-settings" data-sec="settings" style="display:none">
         <div class="aio-mock-banner">Angka bawaan diambil dari file <b>Kalkulator_Harga_Website_NADI.xlsx</b> dan masih contoh, kecuali harga tier. Ganti dengan angka riil NADI. Perubahan hanya berlaku untuk penawaran yang dihitung setelah disimpan; penawaran lama menyimpan asumsinya sendiri.</div>
         <div id="qt-settings-form"></div>
         <div class="qt-actions" style="margin-top:1rem">
@@ -1898,7 +1997,11 @@
     <!-- ─── Page: Helpdesk (js/sales-ui.js) ─── -->
     <div id="page-helpdesk" class="page-section">
       <div id="hd-error" class="aio-mock-banner" style="display:none"></div>
-      <div class="aio-kpis" id="hd-kpis"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-kpis" id="hd-kpis"></div>
+        <div id="rk-list-helpdesk"></div>
+      </div>
+      <div data-sec="tiket">
       <div class="crm-filters">
         <select id="hd-f-status" onchange="hdLoad()">
           <option value="terbuka">Terbuka</option><option value="baru">Baru</option><option value="dibuka">Dibuka</option><option value="menunggu_klien">Menunggu klien</option><option value="selesai">Selesai</option><option value="ditutup">Ditutup</option><option value="semua">Semua</option>
@@ -1913,6 +2016,7 @@
         <div class="wa-thread" id="hd-thread"><div class="wa-empty">Pilih tiket di kiri.</div></div>
       </div>
       <div class="crm-sub" style="margin-top:.7rem">SLA = batas waktu balasan kita berikutnya sejak pesan klien terakhir: urgent 2 jam · tinggi 4 jam · normal 24 jam · rendah 48 jam. WA dari klien berstatus <b>Deal</b> otomatis menjadi tiket. Balasan hanya terkirim saat Anda klik kirim.</div>
+      </div>
     </div>
 
     <!-- ─── Page: Sumber klien (js/sumber-ui.js) — link pelacak nagaraku.id/l/<kode> → brief → meeting → penawaran → deal ─── -->
@@ -1927,22 +2031,31 @@
         <span class="crm-sub" id="sk-updated"></span>
         <button class="vo-btn" style="margin:0 0 0 8px" onclick="skLoad()">↻ Muat ulang</button>
       </div>
-      <div class="aio-kpis" id="sk-kpis"></div>
-      <div class="hi-muted" id="sk-rentang" style="margin:-6px 0 10px"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="aio-kpis" id="sk-kpis"></div>
+        <div class="hi-muted" id="sk-rentang" style="margin:0 0 10px"></div>
+        <div id="rk-list-sumber-klien"></div>
+      </div>
 
+      <div data-sec="kanal">
       <div class="hi-h">Per kanal</div>
       <div class="pf-table-wrap"><table class="pf-table ik-table"><thead><tr><th>Kanal</th><th class="num">Klik</th><th class="num">Chat WA</th><th class="num">Brief</th><th class="num">Meeting</th><th class="num">Penawaran</th><th class="num">Deal</th><th class="num">Nilai deal</th></tr></thead><tbody id="sk-kanal"></tbody></table></div>
+      </div>
 
+      <div data-sec="link">
       <div class="crm-views" style="align-items:center;margin-top:14px">
         <div class="hi-h" style="margin:0">Per konten / iklan / link</div><span style="flex:1"></span>
         <label class="hi-muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" onchange="sk.semua_link=this.checked;skRender()"> tampilkan semua link</label>
       </div>
       <div class="pf-table-wrap"><table class="pf-table ik-table"><thead><tr><th>Link</th><th class="num">Klik</th><th class="num">Chat WA</th><th class="num">Brief</th><th class="num">Meeting</th><th class="num">Penawaran</th><th class="num">Deal</th><th class="num">Nilai deal</th></tr></thead><tbody id="sk-link"></tbody></table></div>
+      </div>
 
+      <div data-sec="bulanan">
       <div class="hi-h" style="margin-top:14px">Per bulan (6 bulan)</div>
       <div class="pf-table-wrap"><table class="pf-table ik-table"><thead><tr><th>Bulan</th><th class="num">Klik</th><th class="num">Brief</th><th class="num">Meeting</th><th class="num">Penawaran</th><th class="num">Deal</th><th class="num">Nilai deal</th><th>Brief per kanal</th></tr></thead><tbody id="sk-bulanan"></tbody></table></div>
+      </div>
 
-      <div class="pr-agents" style="margin-top:14px">
+      <div class="pr-agents" data-sec="link" style="margin-top:14px">
         <div class="pr-agent" style="grid-column:span 2"><b>Buat link pelacak</b>
           <div class="hd-form" style="margin-top:8px">
             <label class="wide">Nama link<input id="sk-label" class="hi-input" maxlength="160" placeholder="mis. Bio Instagram, Profil LinkedIn Imam, Kartu nama"></label>
@@ -1957,8 +2070,10 @@
         <div class="pr-agent"><b>Cara kerja</b><div class="pr-isi" style="margin-top:6px">Setiap link <code>nagaraku.id/l/&lt;kode&gt;</code> mencatat klik lalu meneruskan ke tujuan dengan UTM. Form brief menyimpan kode & UTM-nya; chat WA dari link berisi "ref: KODE" yang dikaitkan otomatis ke lead. Penulis konten dan Analis Meta Ads membuat link per konten/iklan sendiri. IP tidak disimpan (hanya hash harian), negara/kota kasar.</div></div>
       </div>
 
+      <div data-sec="brief">
       <div class="hi-h" style="margin-top:14px">Brief terbaru & sumbernya</div>
       <div class="pf-table-wrap"><table class="pf-table"><thead><tr><th>Waktu</th><th>Usaha</th><th>Status</th><th>Kanal</th><th>Link / UTM</th></tr></thead><tbody id="sk-brief"></tbody></table></div>
+      </div>
     </div>
 
     <!-- ─── Page: Marketing & Content ─── -->
@@ -1972,9 +2087,13 @@
         <button class="vo-btn" style="margin:0 0 0 8px" onclick="ikLoad()">↻ Muat ulang</button>
       </div>
       <div id="ik-error" class="aio-mock-banner" style="display:none"></div>
-      <div class="crm-sub" id="ik-sinkron" style="margin:4px 0 10px"></div>
-      <div id="ik-peringatan"></div>
-      <div class="aio-kpis" id="ik-kpis"></div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div class="crm-sub" id="ik-sinkron" style="margin:4px 0 10px"></div>
+        <div id="ik-peringatan"></div>
+        <div class="aio-kpis" id="ik-kpis"></div>
+        <div id="rk-list-marketing-content"></div>
+      </div>
+      <div data-sec="iklan">
       <div class="hi-card" style="margin-bottom:14px"><div class="hi-h" style="margin-top:0">Belanja harian 30 hari</div><div id="ik-grafik"></div></div>
       <div class="crm-views" id="ik-periode" style="align-items:center">
         <button class="crm-view-btn active" data-p="m7" onclick="ikSetPeriode('m7')">7 hari</button>
@@ -1984,8 +2103,9 @@
         <label class="hi-muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" onchange="ik.semua=this.checked;ikRenderTabel()"> tampilkan semua (termasuk dijeda)</label>
       </div>
       <div class="pf-table-wrap"><table class="pf-table ik-table"><thead><tr><th>Kampanye / ad set / iklan</th><th>Status</th><th class="num">Belanja</th><th class="num">Impresi</th><th class="num">Klik</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">Hasil</th><th class="num">Biaya/hasil</th></tr></thead><tbody id="ik-tabel"></tbody></table></div>
+      </div>
 
-      <div class="hi-card" style="margin-top:14px">
+      <div class="hi-card" data-sec="analis" style="margin-top:14px">
         <div class="crm-views" style="align-items:center;margin-bottom:6px">
           <div class="hi-h" style="margin:0">Analis Meta Ads</div><span style="flex:1"></span>
           <button class="vo-btn hi-utama" onclick="ikAnalisis(this)">Analisis sekarang</button>
@@ -1996,7 +2116,7 @@
         <div id="ik-riwayat" style="margin-top:10px"></div>
       </div>
 
-      <div class="hi-card" style="margin-top:14px">
+      <div class="hi-card" data-sec="pengaturan" style="margin-top:14px">
         <div class="hi-h" style="margin-top:0">Meta Pixel & Conversions API</div>
         <div id="ik-pixel"></div>
         <div class="hi-aksi-row" style="align-items:center;flex-wrap:wrap">
@@ -2007,7 +2127,7 @@
         </div>
       </div>
 
-      <div class="pr-agents" style="margin-top:14px">
+      <div class="pr-agents" data-sec="pengaturan" style="margin-top:14px">
         <div class="pr-agent"><b>Cara kerja</b><div class="pr-isi" style="margin-top:6px">Workflow n8n <b>NADI 7b - Iklan Meta</b> tiap 6 jam membaca kampanye, ad set, iklan & insight harian 30 hari dari Meta Marketing API (credential n8n <b>Meta NADI</b>, izin <code>ads_read</code>) lalu menyimpannya ke Supabase. Senin 06.30 WIB Analis Meta Ads menganalisis 7 hari: maks. 5 rekomendasi + 3 variasi teks iklan; visual baru dikirim ke Studio Desain.</div></div>
         <div class="pr-agent"><b>Peringatan otomatis → Hari Ini</b><div class="pr-isi" style="margin-top:6px">Kampanye berhenti / aktif tapi tidak tayang 3 hari, iklan ditolak atau tertahan pembayaran, belanja harian di atas batas (budget bulanan ÷ 30), biaya per hasil naik &gt;30% dari rata-rata 7 hari, token Meta kedaluwarsa, sinkron macet &gt;13 jam. Dicek tiap jam + Telegram saat baru.</div></div>
         <div class="pr-agent"><b>Aturan tetap</b><div class="pr-isi" style="margin-top:6px">Agen hanya membaca. Tidak ada yang diubah di akun iklan dari Command Center — semua eksekusi Anda lakukan di <a href="https://adsmanager.facebook.com/" target="_blank" rel="noopener">Ads Manager</a>, lalu tandai di sini. Token Meta hanya di credential n8n, tidak di database/kode.</div></div>
@@ -2016,6 +2136,7 @@
           <div class="hi-muted" id="ik-budget-info"></div></div>
       </div>
 
+      <div data-sec="halaman">
       <div class="pf-section-title" style="margin-top:2rem;">Content Production Engine — 11 Facebook Page</div>
       <div id="mc-error" class="pf-error" style="display:none;">
         <span id="mc-error-msg"></span>
@@ -2026,12 +2147,18 @@
         <div class="mc-page-grid" id="mc-page-grid"></div>
         <div id="mc-unmatched-note" class="mc-snapshot-note" style="display:none;"></div>
       </div>
+      </div>
 
     </div>
 
     <!-- ─── Page: Legal & Compliance ─── -->
     <div id="page-legal-compliance" class="page-section">
       <div class="aio-mock-banner">🔧 Status lisensi diambil dari catatan Tech Stack Portfolio Produk (snapshot 27 Agustus 2026 — bisa berubah, cek Portfolio Produk untuk data terkini). Status UU PDP murni ilustratif — belum ada assessment nyata untuk produk manapun.</div>
+      <div data-sec="ringkasan" class="rk-panel">
+        <div id="rk-kpi-legal-compliance"></div>
+        <div id="rk-list-legal-compliance"></div>
+      </div>
+      <div data-sec="checklist">
       <div class="pf-table-wrap">
         <table class="pf-table" id="lc-table">
           <thead><tr>
@@ -2039,6 +2166,7 @@
           </tr></thead>
           <tbody id="lc-table-body"></tbody>
         </table>
+      </div>
       </div>
     </div>
 
@@ -5710,22 +5838,69 @@
   }
 
   // ── Navigation ──
-  // Satu menu samping = satu tim/area. Grup dengan lebih dari satu halaman punya dropdown
-  // di sidebar (klik nama grup = buka/tutup; klik item = buka halaman) plus tab di atas halaman.
-  // Id halaman tetap sama, jadi link lama (#konten, #outreach-nadi, #seo-klien, showPage('penawaran')) tetap jalan.
-  // Tim baru: tambah halaman ke grup yang sesuai, jangan buat menu samping baru untuk hal yang sama.
+  // Setiap menu samping memakai dropdown yang sama. Anak dropdown = halaman.
+  // Tab di #cc-subnav = bagian dari halaman yang sedang terbuka (bukan pindah halaman).
+  // Id halaman tetap sama, jadi link lama (#seo-klien, showPage('penawaran')) tetap jalan.
   const MENU_GROUPS = [
-    { key: 'ngi',    pages: [['overview', 'Ringkasan'], ['portfolio', 'Portfolio produk'], ['business-unit', 'Per business unit'], ['legal-compliance', 'Lisensi & UU PDP'], ['langganan', 'Langganan & kuota']] },
-    { key: 'kantor', pages: [['ai-orchestration', 'Daftar agen & log']] },  // Kantor visual (virtual-office) disembunyikan 5 Des 2026 — satu halaman, tanpa dropdown
-    { key: 'sales',  pages: [['inbox-wa', 'Inbox WA'], ['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & calon klien'], ['penawaran', 'Penawaran & kalkulator'], ['klien-layanan', 'Klien & layanan'], ['seo-klien', 'Laporan SEO klien']] },
-    { key: 'konten', pages: [['konten', 'Konten NADI'], ['marketing-content', 'Iklan Meta & 11 Page FB'], ['sumber-klien', 'Sumber klien']] },
+    { key: 'hari',     pages: [['hari-ini', 'Yang menunggu keputusan']] },
+    { key: 'ngi',      pages: [['overview', 'Ringkasan'], ['portfolio', 'Portfolio produk'], ['business-unit', 'Per business unit'], ['legal-compliance', 'Lisensi & UU PDP'], ['langganan', 'Langganan & kuota']] },
+    { key: 'kantor',   pages: [['ai-orchestration', 'Daftar agen & log']] },
+    { key: 'sales',    pages: [['inbox-wa', 'Inbox WA'], ['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & calon klien'], ['penawaran', 'Penawaran & kalkulator'], ['klien-layanan', 'Klien & layanan'], ['seo-klien', 'Laporan SEO klien']] },
+    { key: 'produksi', pages: [['produksi', 'Alur & proyek']] },
+    { key: 'desain',   pages: [['desain', 'Job & hasil']] },
+    { key: 'konten',   pages: [['konten', 'Konten NADI'], ['marketing-content', 'Iklan Meta & 11 Page FB'], ['sumber-klien', 'Sumber klien']] },
+    { key: 'helpdesk', pages: [['helpdesk', 'Tiket']] },
   ];
+  // Bagian yang sudah ada di tiap halaman. Yang pertama selalu ringkasan (buka default).
+  const PAGE_TABS = {
+    'hari-ini': [['ringkasan', 'Ringkasan'], ['keputusan', 'Keputusan'], ['lain', 'Tim lain'], ['masalah', 'Masalah'], ['meeting', 'Meeting'], ['proyek', 'Proyek'], ['biaya', 'Agen & biaya']],
+    'overview': [['ringkasan', 'Ringkasan'], ['unit', 'Status per unit']],
+    'portfolio': [['ringkasan', 'Ringkasan'], ['validasi', 'Validasi'], ['status', 'Status teknis'], ['produk', 'Semua produk']],
+    'business-unit': [['ringkasan', 'Ringkasan'], ['nadi', 'NADI'], ['foam', 'Foam & Fold'], ['tukang', 'Tukang Nagara'], ['esbatu', 'Es Batu Kristal'], ['internal', 'NGI Internal']],
+    'legal-compliance': [['ringkasan', 'Ringkasan'], ['checklist', 'Lisensi & UU PDP']],
+    'langganan': [['ringkasan', 'Ringkasan'], ['daftar', 'Daftar alat']],
+    'ai-orchestration': [['ringkasan', 'Ringkasan'], ['agen', 'Karyawan AI'], ['log', 'Log aktivitas']],
+    'inbox-wa': [['ringkasan', 'Ringkasan'], ['percakapan', 'Percakapan']],
+    'outreach-nadi': [['ringkasan', 'Ringkasan'], ['klien', 'Calon klien'], ['brief', 'Brief & penawaran'], ['aktivitas', 'Aktivitas kirim']],
+    'crm-pipeline': [['ringkasan', 'Ringkasan'], ['antrean', 'Antrean persetujuan'], ['calon', 'Calon klien']],
+    'penawaran': [['ringkasan', 'Ringkasan'], ['calc', 'Kalkulator'], ['list', 'Daftar penawaran'], ['settings', 'Pengaturan harga']],
+    'klien-layanan': [['ringkasan', 'Ringkasan'], ['katalog', 'Katalog'], ['performa', 'Performa'], ['klien', 'Klien & tagihan']],
+    'seo-klien': [['ringkasan', 'Ringkasan'], ['situs', 'Situs klien'], ['bulanan', 'Data bulanan'], ['laporan', 'Laporan']],
+    'produksi': [['ringkasan', 'Ringkasan'], ['alur', 'Alur kerja'], ['tim', 'Tim & jobdesk'], ['proyek', 'Proyek'], ['aktivitas', 'Aktivitas']],
+    'desain': [['ringkasan', 'Ringkasan'], ['alur', 'Alur kerja'], ['tim', 'Tim & jobdesk'], ['job', 'Job & hasil'], ['baru', 'Job baru'], ['aktivitas', 'Aktivitas']],
+    'konten': [['ringkasan', 'Ringkasan'], ['minta', 'Minta materi'], ['rencana', 'Rencana & Buffer'], ['konten', 'Konten'], ['tim', 'Tim']],
+    'marketing-content': [['ringkasan', 'Ringkasan'], ['iklan', 'Iklan'], ['analis', 'Analis'], ['pengaturan', 'Pixel & batas belanja'], ['halaman', '11 Page FB']],
+    'sumber-klien': [['ringkasan', 'Ringkasan'], ['kanal', 'Per kanal'], ['link', 'Per link'], ['bulanan', 'Per bulan'], ['brief', 'Brief terbaru']],
+    'helpdesk': [['ringkasan', 'Ringkasan'], ['tiket', 'Tiket']],
+  };
+  const BUM_SLUG = { nadi: 'NADI', foam: 'Foam & Fold', tukang: 'Tukang Nagara', esbatu: 'Es Batu Kristal', internal: 'NGI Internal' };
+  const RK_ROWS = {
+    'hari-ini': '#hi-keputusan .hi-judul',
+    'inbox-wa': '#ibx-list .ibx-it-r1 b',
+    'outreach-nadi': '#on-klien-body tr .on-row b, #on-klien-body b',
+    'crm-pipeline': '#crm-body tr td:nth-child(3)',
+    'penawaran': '#qt-list-body tr td:nth-child(2)',
+    'klien-layanan': '#page-klien-layanan [data-sec="klien"] tbody td b',
+    'seo-klien': '#page-seo-klien [data-sec="situs"] tbody td b',
+    'produksi': '#pr-proyek td b',
+    'desain': '#ds-job .ds-job-judul',
+    'konten': '#kt-batch .kt-batch b, #kt-batch .hi-card b',
+    'helpdesk': '#hd-list-body .hd-item-subj',
+    'sumber-klien': '#sk-brief td:nth-child(2)',
+    'marketing-content': '#ik-tabel tr td:first-child',
+    'ai-orchestration': '#aio-agents-body td b, #aio-agents-body td:first-child',
+    'legal-compliance': '#lc-table-body td:first-child',
+    'portfolio': '#pf-table-body td:first-child',
+    'langganan': '#page-langganan [data-sec="daftar"] h4',
+  };
+  const cc = { tab: {} };
+  let ccJanganGulung = false;
+  window.ccTabLock = false;
   function ccEscNav(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   function ccInitNav() {
     MENU_GROUPS.forEach(g => {
-      if (g.pages.length < 2) return;
       const sub = document.getElementById('nav-sub-' + g.key);
       if (!sub) return;
       sub.innerHTML = g.pages.map(([id, label]) =>
@@ -5740,7 +5915,6 @@
     const btn = document.getElementById('nav-g-' + key);
     if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
-  let ccJanganGulung = false;
   function ccToggleGroup(key) {
     const group = document.getElementById('nav-group-' + key);
     if (!group) return;
@@ -5751,8 +5925,6 @@
     if (!g || !g.pages.length) return;
     const current = document.querySelector('.page-section.active');
     const currentId = current && current.id.indexOf('page-') === 0 ? current.id.slice(5) : '';
-    // Klik nama grup menampilkan dropdown. Jangan gulir ke konten — di layar sempit
-    // itu akan menyembunyikan daftar yang baru dibuka.
     if (!g.pages.some(p => p[0] === currentId)) {
       ccJanganGulung = true;
       try { showPage(g.pages[0][0]); }
@@ -5768,29 +5940,121 @@
     if (r.top < navRect.top) nav.scrollTop -= navRect.top - r.top + 8;
     else if (r.bottom > navRect.bottom) nav.scrollTop += r.bottom - navRect.bottom + 8;
   }
-  function ccRenderSubnav(name) {
+  function ccTabId(page) {
+    const tabs = PAGE_TABS[page];
+    if (!tabs) return '';
+    const cur = cc.tab[page];
+    return tabs.some(t => t[0] === cur) ? cur : tabs[0][0];
+  }
+  function ccTerapkanTab(page) {
+    const root = document.getElementById('page-' + page);
+    const tabs = PAGE_TABS[page];
+    if (!root || !tabs) return;
+    const cur = ccTabId(page);
+    root.querySelectorAll('[data-sec]').forEach(el => {
+      const on = el.dataset.sec.split(/\s+/).includes(cur);
+      el.hidden = !on;
+      if (on) el.style.display = '';
+    });
+  }
+  function ccGambarTab(page) {
     const el = document.getElementById('cc-subnav');
+    const tabs = PAGE_TABS[page];
+    if (!el) return;
+    if (!tabs) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    const cur = ccTabId(page);
+    cc.tab[page] = cur;
+    el.innerHTML = tabs.map(([id, label]) =>
+      `<button type="button" class="cc-subnav-btn${id === cur ? ' active' : ''}" onclick="ccPilihTab('${page}','${id}')">${ccEscNav(label)}</button>`).join('');
+    el.style.display = '';
+  }
+  function ccPilihTab(page, id) {
+    if (!PAGE_TABS[page] || !PAGE_TABS[page].some(t => t[0] === id)) return;
+    cc.tab[page] = id;
+    ccGambarTab(page);
+    ccTerapkanTab(page);
+    if (window.ccTabLock) return;
+    window.ccTabLock = true;
+    try {
+      if (page === 'penawaran' && (id === 'list' || id === 'ringkasan') && typeof qtLoadList === 'function') qtLoadList();
+      if (page === 'penawaran' && id === 'settings' && typeof qtRenderSettings === 'function') qtRenderSettings();
+      if (page === 'portfolio' && (id === 'validasi' || id === 'status') && typeof pfSwitchTab === 'function') pfSwitchTab(id === 'status' ? 'status' : 'validation');
+      if (page === 'business-unit' && BUM_SLUG[id] && typeof bumSwitchTab === 'function') bumSwitchTab(BUM_SLUG[id]);
+    } finally { window.ccTabLock = false; }
+    ccIsiRingkas(page);
+  }
+  window.ccPilihTab = ccPilihTab;
+  window.ccTerapkanTab = ccTerapkanTab;
+  function ccBaris(sel) {
+    if (!sel) return [];
+    return [...document.querySelectorAll(sel)].map(el => (el.innerText || '').replace(/\s+/g, ' ').trim()).filter(t => t && !/^memuat|^—$|^-$/i.test(t)).slice(0, 5);
+  }
+  function ccIsiRingkas(page) {
+    const box = document.getElementById('rk-list-' + page);
+    const kpiBox = document.getElementById('rk-kpi-' + page);
+    if (kpiBox) {
+      if (page === 'portfolio' || page === 'business-unit') ccAngkaPorto(page, kpiBox);
+      else if (page === 'legal-compliance') ccAngkaLegal(kpiBox);
+    }
+    if (!box) return;
+    const rows = ccBaris(RK_ROWS[page]);
+    box.innerHTML = rows.length
+      ? `<div class="rk-recent"><h3>Terbaru</h3>${rows.map(t => `<div class="rk-item">${ccEscNav(t)}</div>`).join('')}</div>`
+      : '';
+  }
+  function ccAngkaPorto(page, box) {
+    const loading = document.getElementById(page === 'portfolio' ? 'pf-loading' : 'bum-loading');
+    const content = document.getElementById(page === 'portfolio' ? 'pf-content' : 'bum-content');
+    if (!content || content.style.display === 'none' || (loading && loading.style.display !== 'none') || typeof _pfProducts === 'undefined') { box.innerHTML = ''; return; }
+    const list = _pfProducts;
+    if (page === 'portfolio') {
+      const belum = list.filter(p => !p.validationStatus || p.validationStatus === 'Belum Ditentukan').length;
+      const live = list.filter(p => p.status === 'Live/Deployed').length;
+      box.innerHTML = `<div class="aio-kpis"><div class="aio-kpi"><b>${list.length}</b><span>produk tercatat</span></div><div class="aio-kpi"><b>${live}</b><span>Live/Deployed</span></div><div class="aio-kpi"><b>${belum}</b><span>validasi belum ditentukan</span></div></div>`;
+      return;
+    }
+    const counts = {};
+    list.forEach(p => { const u = PortfolioData.mergedBusinessUnit(p.businessUnit); counts[u] = (counts[u] || 0) + 1; });
+    const cards = Object.keys(BUM_SLUG).map(k => `<div class="aio-kpi"><b>${counts[BUM_SLUG[k]] || 0}</b><span>${ccEscNav(BUM_SLUG[k])}</span></div>`).join('');
+    box.innerHTML = `<div class="aio-kpis">${cards}</div>`;
+  }
+  function ccAngkaLegal(box) {
+    const rows = [...document.querySelectorAll('#lc-table-body tr')].filter(tr => tr.children.length > 1);
+    if (!rows.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="aio-kpis"><div class="aio-kpi"><b>${rows.length}</b><span>produk di checklist</span></div></div><p class="rk-kosong">Status UU PDP di tabel masih ilustratif. Angka lisensi mengikuti catatan portfolio.</p>`;
+  }
+  function ccRenderSubnav(name) {
     const g = MENU_GROUPS.find(x => x.pages.some(p => p[0] === name));
     document.querySelectorAll('.nav-sub-item.active').forEach(b => {
       b.classList.remove('active');
       b.removeAttribute('aria-current');
     });
-    if (!el) return;
-    if (!g) { el.style.display = 'none'; el.innerHTML = ''; return; }
-    const nav = document.getElementById('nav-g-' + g.key);
-    if (nav) nav.classList.add('active');
-    const subItem = document.getElementById('nav-subitem-' + name);
-    if (subItem) {
-      subItem.classList.add('active');
-      subItem.setAttribute('aria-current', 'page');
-      requestAnimationFrame(() => ccScrollSubItem(subItem));
+    if (g) {
+      const nav = document.getElementById('nav-g-' + g.key);
+      if (nav) nav.classList.add('active');
+      const subItem = document.getElementById('nav-subitem-' + name);
+      if (subItem) {
+        subItem.classList.add('active');
+        subItem.setAttribute('aria-current', 'page');
+        requestAnimationFrame(() => ccScrollSubItem(subItem));
+      }
+      ccSetGroupOpen(g.key, true);
     }
-    if (g.pages.length > 1) ccSetGroupOpen(g.key, true);
-    el.innerHTML = g.pages.map(([id, label]) =>
-      `<button class="cc-subnav-btn${id === name ? ' active' : ''}" onclick="showPage('${id}')">${ccEscNav(label)}</button>`).join('');
-    el.style.display = '';
+    if (PAGE_TABS[name] && !cc.tab[name]) cc.tab[name] = PAGE_TABS[name][0][0];
+    ccGambarTab(name);
+    ccTerapkanTab(name);
+    ccIsiRingkas(name);
   }
   ccInitNav();
+  const ccObs = new MutationObserver(muts => {
+    if (muts.every(m => m.target.closest && m.target.closest('[data-sec="ringkasan"]'))) return;
+    const aktif = document.querySelector('.page-section.active');
+    if (!aktif) return;
+    const id = aktif.id.slice(5);
+    clearTimeout(ccObs._t);
+    ccObs._t = setTimeout(() => ccIsiRingkas(id), 60);
+  });
+  document.querySelectorAll('.page-section').forEach(p => ccObs.observe(p, { subtree: true, childList: true, characterData: true }));
 
   const PAGE_META = {
     'langganan':         { title: 'Langganan & kuota',      sub: 'Alat & layanan yang dipakai NGI: paket, kuota sisa, kedaluwarsa, peringatan' },
@@ -5833,6 +6097,7 @@
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     const navBtn = document.getElementById('nav-' + name);
     if (navBtn) navBtn.classList.add('active');
+    if (PAGE_TABS[name]) cc.tab[name] = PAGE_TABS[name][0][0];
     ccRenderSubnav(name);
 
     // Update topbar
@@ -5873,7 +6138,7 @@
     if (name === 'desain') dsInit();
     if (name === 'outreach-nadi') onInit();
     else if (typeof onStop === 'function') onStop();
-    if (name === 'penawaran') qtInit();
+    if (name === 'penawaran') { qtInit(); if (typeof qtLoadList === 'function') qtLoadList(); }
     if (name === 'helpdesk') hdInit();
     if (name === 'legal-compliance') lcRenderTable();
     if (name === 'marketing-content') { ikInit(); mcInit(); }
@@ -6125,8 +6390,11 @@
 
   function pfSwitchTab(tab) {
     _pfTab = tab;
-    document.getElementById('pf-tab-validation').classList.toggle('active', tab === 'validation');
-    document.getElementById('pf-tab-status').classList.toggle('active', tab === 'status');
+    if (window.ccPilihTab && !window.ccTabLock) { window.ccPilihTab('portfolio', tab === 'status' ? 'status' : 'validasi'); return; }
+    const tabVal = document.getElementById('pf-tab-validation');
+    const tabSt = document.getElementById('pf-tab-status');
+    if (tabVal) tabVal.classList.toggle('active', tab === 'validation');
+    if (tabSt) tabSt.classList.toggle('active', tab === 'status');
     pfRenderKanban();
   }
 
@@ -6237,6 +6505,10 @@
   }
 
   function bumSwitchTab(unitName) {
+    if (window.ccPilihTab && !window.ccTabLock) {
+      const slug = Object.keys(BUM_SLUG).find(k => BUM_SLUG[k] === unitName);
+      if (slug) { window.ccPilihTab('business-unit', slug); return; }
+    }
     _bumTab = unitName;
     bumRenderUnit(unitName);
   }

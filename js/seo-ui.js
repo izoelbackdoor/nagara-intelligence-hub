@@ -61,28 +61,45 @@
     const d = S.d, list = d.situs || [];
     const aktif = list.filter((s) => s.aktif), gagal = aktif.filter((s) => s.sinkron_ok === false).length;
     const terbit = aktif.filter((s) => s.laporan && s.laporan.status === 'terbit' && s.laporan.bulan === bulanLalu()).length;
+    const barisSitus = (s) => `<tr style="${s.aktif ? '' : 'opacity:.55'}"><td><b>${esc(s.nama || '-')}</b><br><span style="color:var(--sand-text2)">${esc(s.domain)} · +${esc(s.wa)}</span></td>`;
     root.innerHTML = `
       ${pesan()}
-      <div class="sx-kpis">
-        <div class="sx-kpi"><b>${aktif.length}</b>Situs SEO aktif</div>
-        <div class="sx-kpi"><b>${terbit} / ${aktif.length}</b>Laporan ${blnTeks(bulanLalu())} terbit</div>
-        <div class="sx-kpi"><b>${gagal}</b>Sinkron Google bermasalah</div>
-        <div class="sx-kpi"><b>17.00</b>Sinkron otomatis tiap hari (WIB)</div>
+      <div data-sec="ringkasan">
+        <div class="sx-kpis">
+          <div class="sx-kpi"><b>${aktif.length}</b>Situs SEO aktif</div>
+          <div class="sx-kpi"><b>${terbit} / ${aktif.length}</b>Laporan ${blnTeks(bulanLalu())} terbit</div>
+          <div class="sx-kpi"><b>${gagal}</b>Sinkron Google bermasalah</div>
+          <div class="sx-kpi"><b>17.00</b>Sinkron otomatis tiap hari (WIB)</div>
+        </div>
+        <div id="rk-list-seo-klien"></div>
       </div>
-      <div class="sx-sec">
+      <div data-sec="situs" class="sx-sec">
         <div class="sx-head"><h3 style="flex:1">Situs klien SEO</h3><button class="sx-btn pri" onclick="sxForm()">+ Situs SEO</button></div>
         <div class="sx-sub">Data Search Console & GA4 masuk otomatis setelah klien menambahkan email akun layanan NADI ke properti mereka. Data Google Maps (telepon, rute, ulasan) diisi manual tiap bulan. Klien hanya melihat laporan yang sudah <b>terbit</b>, di klien.nagaraku.id.</div>
         ${S.form ? formSitus() : ''}
         ${list.length ? `<table class="sx-tbl"><thead><tr><th>Klien & situs</th><th>Sumber data</th><th>Sinkron terakhir</th><th class="r">Klik / WA terakhir</th><th>Laporan terakhir</th><th></th></tr></thead><tbody>
-        ${list.map((s) => `<tr style="${s.aktif ? '' : 'opacity:.55'}">
-          <td><b>${esc(s.nama || '-')}</b><br><span style="color:var(--sand-text2)">${esc(s.domain)} · +${esc(s.wa)}</span></td>
+        ${list.map((s) => `${barisSitus(s)}
           <td><span class="sx-chip ${s.gsc ? 'ok' : ''}">Search Console</span><span class="sx-chip ${s.ga4 ? 'ok' : ''}">GA4</span></td>
           <td>${waktu(s.sinkron_at)}${s.sinkron_ok === false ? `<br><span class="sx-chip no" title="${esc(s.sinkron_info)}">gagal — buka detail</span>` : ''}</td>
           <td class="r">${s.akhir ? `${num(s.akhir.klik)} / ${num(s.akhir.wa_klik)}<br><span style="color:var(--sand-text2)">${blnTeks(s.akhir.bulan)}</span>` : '—'}</td>
           <td>${s.laporan ? `${blnTeks(s.laporan.bulan)} <span class="sx-chip ${s.laporan.status === 'terbit' ? 'ok' : 'draf'}">${s.laporan.status}</span>` : '<span style="color:var(--sand-text2)">belum ada</span>'}</td>
           <td><button class="sx-btn pri" onclick="sxBuka(${s.id})">Buka</button></td></tr>`).join('')}
         </tbody></table>` : '<div class="sx-sub">Belum ada situs. Tambahkan situs untuk klien yang membeli paket SEO.</div>'}
+      </div>
+      <div data-sec="bulanan" class="sx-sec">
+        <h3>Data bulanan terakhir</h3>
+        <div class="sx-sub">Angka bulan terakhir yang sudah tersimpan per situs. Rincian lengkap ada setelah situs dibuka.</div>
+        ${list.some((s) => s.akhir) ? `<table class="sx-tbl"><thead><tr><th>Situs</th><th>Bulan</th><th class="r">Klik</th><th class="r">Chat WA</th></tr></thead><tbody>
+          ${list.filter((s) => s.akhir).map((s) => `<tr><td><b>${esc(s.nama || s.domain)}</b></td><td>${blnTeks(s.akhir.bulan)}</td><td class="r">${num(s.akhir.klik)}</td><td class="r">${num(s.akhir.wa_klik)}</td></tr>`).join('')}
+        </tbody></table>` : '<div class="sx-sub">Belum ada data bulanan.</div>'}
+      </div>
+      <div data-sec="laporan" class="sx-sec">
+        <h3>Laporan terakhir</h3>
+        ${list.some((s) => s.laporan) ? `<table class="sx-tbl"><thead><tr><th>Situs</th><th>Bulan</th><th>Status</th><th></th></tr></thead><tbody>
+          ${list.filter((s) => s.laporan).map((s) => `<tr><td><b>${esc(s.nama || s.domain)}</b></td><td>${blnTeks(s.laporan.bulan)}</td><td><span class="sx-chip ${s.laporan.status === 'terbit' ? 'ok' : 'draf'}">${esc(s.laporan.status)}</span></td><td><button class="sx-btn" onclick="sxBuka(${s.id})">Buka</button></td></tr>`).join('')}
+        </tbody></table>` : '<div class="sx-sub">Belum ada laporan.</div>'}
       </div>`;
+    if (window.ccTerapkanTab) window.ccTerapkanTab('seo-klien');
   }
 
   function formSitus() {
@@ -127,14 +144,25 @@
     const kkTerakhir = (() => { const b = (det.kata_kunci || [])[0]; return b ? String(b.bulan).slice(0, 10) : null; })();
     const kkData = kkTerakhir ? ringkas(det, kkTerakhir).kata_kunci : [];
     const isi = (arr, f) => (arr || []).map(f).join('\n');
+    const terakhir = bl.slice().sort((a, b) => String(b.bulan).localeCompare(String(a.bulan)))[0] || null;
     root.innerHTML = `
       ${pesan()}
+      <div data-sec="ringkasan">
+        <div class="sx-kpis">
+          <div class="sx-kpi"><b>${esc(s.nama || s.domain)}</b>${esc(s.domain)}</div>
+          ${terakhir ? `<div class="sx-kpi"><b>${num(terakhir.klik)}</b>Klik ${blnTeks(terakhir.bulan)}</div>${terakhir.posisi != null ? `<div class="sx-kpi"><b>${terakhir.posisi}</b>Posisi rata-rata</div>` : ''}<div class="sx-kpi"><b>${num(terakhir.wa_klik)}</b>Chat WA</div>` : ''}
+        </div>
+        ${terakhir ? '' : '<div class="sx-sub">Belum ada data bulanan untuk situs ini.</div>'}
+        <div class="sx-sub">Sinkron terakhir: ${waktu(s.sinkron_at)}${s.sinkron_info ? ' — ' + esc(s.sinkron_info) : ''}. SEO mulai ${esc(s.mulai || '—')} · pembanding ${blnTeks(s.baseline_bulan) || '—'} · ${(s.kata_kunci || []).length} kata kunci dipantau.</div>
+        <div id="rk-list-seo-klien"></div>
+      </div>
+      <div data-sec="situs">
       <div class="sx-head"><button class="sx-btn" onclick="sxKembali()">← Semua situs</button><h2>${esc(s.nama || s.domain)} <span style="font-size:13px;color:var(--sand-text2);font-weight:400">${esc(s.domain)} · +${esc(s.wa)}</span></h2>
         <button class="sx-btn" onclick="sxForm(true)">Ubah situs</button><button class="sx-btn pri" onclick="sxSinkron(${s.id})" ${S.sibuk ? 'disabled' : ''}>Sinkron Google sekarang</button></div>
       ${S.form ? formSitus() : ''}
-      <div class="sx-sub">Sinkron terakhir: ${waktu(s.sinkron_at)}${s.sinkron_info ? ' — ' + esc(s.sinkron_info) : ''}. SEO mulai ${esc(s.mulai || '—')} · pembanding ${blnTeks(s.baseline_bulan) || '—'} · ${(s.kata_kunci || []).length} kata kunci dipantau.</div>
+      </div>
 
-      <div class="sx-sec"><h3>Data bulanan</h3>
+      <div data-sec="bulanan" class="sx-sec"><h3>Data bulanan</h3>
         <div class="sx-sub">Klik, tayangan, posisi: Search Console. Chat WA & sesi organik: GA4. Telepon, rute, ulasan: isi dari Google Business Profile › Performa, tiap awal bulan.</div>
         ${S.gbp ? formGbp() : ''}
         <table class="sx-tbl"><thead><tr><th>Bulan</th><th class="r">Klik</th><th class="r">Tayangan</th><th class="r">Posisi</th><th class="r">Chat WA</th><th class="r">Sesi organik</th><th class="r">Telepon</th><th class="r">Rute</th><th class="r">Ulasan</th><th></th></tr></thead><tbody>
@@ -144,10 +172,10 @@
         <button class="sx-btn" style="margin-top:8px" onclick="sxGbp('${bulanLalu()}')">+ Isi data Maps bulan lain</button>
       </div>
 
-      ${kkData.length ? `<div class="sx-sec"><h3>Posisi kata kunci · ${blnTeks(kkTerakhir)}</h3><div class="sx-sub">Posisi 1–10 = halaman pertama. Angka dalam kurung = posisi di bulan pembanding.</div>
+      ${kkData.length ? `<div class="sx-sec" data-sec="bulanan"><h3>Posisi kata kunci · ${blnTeks(kkTerakhir)}</h3><div class="sx-sub">Posisi 1–10 = halaman pertama. Angka dalam kurung = posisi di bulan pembanding.</div>
         <div class="sx-kk">${kkData.map((k) => `<div><span>${esc(k.kata_kunci)}</span><span>${k.posisi_awal != null ? `<span style="color:var(--sand-text2)">(${Math.round(k.posisi_awal)})</span> ` : ''}<span class="${k.posisi <= 10 ? 'sx-p1' : ''}">${Math.round(k.posisi)}</span></span></div>`).join('')}</div></div>` : ''}
 
-      <div class="sx-sec"><h3>Laporan bulanan</h3>
+      <div data-sec="laporan" class="sx-sec"><h3>Laporan bulanan</h3>
         <div class="sx-sub">Angka diambil otomatis dari data bulanan. Tulis narasinya, lihat pratinjau PDF, lalu terbitkan. Setelah terbit, klien melihatnya di portal (menu Laporan SEO) dan bisa mengunduh PDF.</div>
         <div class="sx-form">
           <label>Bulan laporan<input type="month" value="${S.bulan.slice(0, 7)}" onchange="sxBulan(this.value)"></label>
@@ -169,6 +197,7 @@
         </div>
         ${(det.laporan || []).length ? `<table class="sx-tbl" style="margin-top:6px"><thead><tr><th>Bulan</th><th>Status</th><th>Terbit</th><th></th></tr></thead><tbody>${det.laporan.map((l) => `<tr><td>${blnTeks(l.bulan)}</td><td><span class="sx-chip ${l.status === 'terbit' ? 'ok' : 'draf'}">${l.status}</span></td><td>${l.terbit_at ? waktu(l.terbit_at) : '—'}</td><td><button class="sx-btn" onclick="sxBulan('${String(l.bulan).slice(0, 7)}')">Buka</button></td></tr>`).join('')}</tbody></table>` : ''}
       </div>`;
+    if (window.ccTerapkanTab) window.ccTerapkanTab('seo-klien');
   }
 
   function formGbp() {
@@ -190,7 +219,11 @@
   function render() {
     css();
     const root = $('page-seo-klien'); if (!root) return;
-    if (!S.d && !S.det) { root.innerHTML = '<div class="sx-sub">Memuat…</div>'; return; }
+    if (!S.d && !S.det) {
+      root.innerHTML = `<div data-sec="ringkasan">${S.err ? `<div class="sx-err">${esc(S.err)}</div>` : '<div class="sx-sub">Memuat…</div>'}</div><div data-sec="situs"></div><div data-sec="bulanan"></div><div data-sec="laporan"></div>`;
+      if (window.ccTerapkanTab) window.ccTerapkanTab('seo-klien');
+      return;
+    }
     if (S.id && S.det) renderDetail(root); else renderDaftar(root);
   }
   async function muat() {
