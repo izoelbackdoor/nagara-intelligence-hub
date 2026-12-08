@@ -74,10 +74,10 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 | Sales NADI | `inbox-wa` Inbox WA (halaman pembuka menu) · `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & calon klien · `penawaran` Penawaran & kalkulator · `klien-layanan` Klien & layanan · `seo-klien` Laporan SEO klien |
 | Tim Produksi | `produksi` |
 | Studio Desain | `desain` |
-| Konten & Marketing | `konten` Konten NADI · `marketing-content` Iklan Meta & 11 Page FB |
+| Konten & Marketing | `konten` Konten NADI · `marketing-content` Iklan Meta & 11 Page FB · `sumber-klien` Sumber klien |
 | Helpdesk | `helpdesk` |
 
-- Grup diatur di `MENU_GROUPS` (index.html, dekat `PAGE_META`); tab dirender `ccRenderSubnav()` ke `#cc-subnav`. Tombol menu grup ber-id `nav-g-<grup>`. Id halaman tidak berubah, jadi `showPage('<id>')` dan link `/#<id>` tetap jalan.
+- Grup diatur di `MENU_GROUPS` (index.html, dekat `PAGE_META`); tab dirender `ccRenderSubnav()` ke `#cc-subnav`. Tombol menu grup ber-id `nav-g-<grup>`. Grup dengan lebih dari satu halaman (Overview NGI, Sales NADI, Konten & Marketing) juga punya dropdown di sidebar: klik nama grup membuka/menutup daftar (`ccToggleGroup`), klik item langsung `showPage`. Menu satu halaman (Hari Ini, Kantor AI, Tim Produksi, Studio Desain, Helpdesk) tetap tombol langsung. Id halaman tidak berubah, jadi `showPage('<id>')` dan link `/#<id>` tetap jalan. Halaman baru di grup otomatis masuk dropdown lewat `ccInitNav()` — jangan salin daftar label di HTML.
 - Halaman tim baru: buat `<div id="page-<id>" class="page-section">`, daftarkan di `PAGE_META` + loader di `showPage`, lalu **masukkan ke grup** di `MENU_GROUPS`. Menu samping baru hanya untuk tim yang benar-benar baru (mis. Keuangan, Legal) — satu tim satu menu.
 - Sebelum membuat halaman, cek dulu apakah isinya beririsan dengan halaman yang ada (daftar agen, biaya token, approval, meeting, penawaran, konten). Kalau beririsan, perluas halaman yang ada.
 - Keputusan pemilik selalu tampil di **Hari Ini** (lewat `cc_tim_nadi()` / `hub_hari_ini()`), bukan dibuat ulang per menu.
