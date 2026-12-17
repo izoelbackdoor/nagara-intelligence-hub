@@ -87,3 +87,7 @@ meskipun integrasi-nya dikerjakan belakangan — approval butuh berminggu-minggu
 - [ ] Dokumentasi SOP untuk client (cara submit brief, cara approval bekerja)
 - [ ] Konfirmasi pricing tier / billing alignment dengan model NADI Starter/Growth/Enterprise
 - [ ] Handoff runbook untuk ongoing ops (siapa monitor failures, retry process)
+
+## Status agen
+
+- 2026-12-18: Supabase dirapikan (aktif: nagara-command-center + nadi-otomasi; lainnya dijeda). Dokumen runbook-wa.md dan AGENTS.md dibuat. Berikutnya: failover model Nara, alarm Telegram. Menunggu pemilik: pilihan API cadangan (Grok/Gemini) dan key di env Vercel.
