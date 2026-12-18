@@ -37,6 +37,11 @@ module.exports = async (req, res) => {
     let body = req.body || {}
     if (typeof body === 'string') { try { body = JSON.parse(body) } catch { body = Object.fromEntries(new URLSearchParams(body)) } }
 
+    // Nomor Nagara Umroh (perangkat Fonnte terpisah): ?unit=umroh → inbox Umroh sendiri, tanpa Airtable/n8n/CRM NADI.
+    if (String(req.query?.unit || '') === 'umroh') {
+      return res.status(200).json(await require('../../lib/umroh-inbox').terimaWebhook(body))
+    }
+
     // Salinan ke sistem lama (n8n) — tidak boleh menahan/menggagalkan webhook ini.
     if (process.env.WA_FORWARD_URL) {
       try { await fetch(process.env.WA_FORWARD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(4000) }) }
