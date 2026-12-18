@@ -93,7 +93,7 @@ module.exports = async (req, res) => {
       catch (e) { console.error('[webhook-wa] crm error:', e.message); return res.status(200).json({ status: 'error', message: 'gagal simpan' }) }
       if (r && r.ok) {
         try {
-          const n = await require('../../lib/nara-inbox').prosesNara({ wa: noWA, nama: name, text: message, lead_id: r.lead_id, ticket: r.ticket })
+          const n = await require('../../lib/nara-inbox').prosesNara({ wa: noWA, nama: name, text: message, lead_id: r.lead_id, ticket: r.ticket, declined: !!r.declined })
           return res.status(200).json({ status: 'ok', nara: n })
         } catch (e) { console.error('[webhook-wa] nara error:', e.message) }
       }

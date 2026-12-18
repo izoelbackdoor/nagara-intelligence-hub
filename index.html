@@ -6888,7 +6888,7 @@
   }
   function waDemoData() {
     const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
-    const STOP = '\n\nBalas STOP jika tidak ingin dihubungi lagi.';
+    const STOP = '\n\nKalau belum perlu, kabari saja ya, tidak apa-apa.';
     const out = (h, b) => ({ direction: 'out', channel: 'fonnte', body: b, created_at: t(h) });
     const inn = (h, b, ch = 'fonnte') => ({ direction: 'in', channel: ch, body: b, created_at: t(h) });
     const cv = (id, product, name, city, seg, status, messages) => ({ id, product, name, city, segment: seg, status, wa: '62812000000' + id, messages, updated_at: messages[messages.length - 1].created_at });
@@ -6931,9 +6931,9 @@
     const d = wa.data, ch = d.channels || {};
     const pill = (on, yes, no) => `<span class="wa-pill ${on ? 'on' : 'off'}">${on ? yes : no}</span>`;
     document.getElementById('wa-lanes').innerHTML = `
-      <div class="wa-lane">${pill(ch.fonnte?.connected, 'Aktif', 'Token belum di-set')}<h4>① Outreach awal · Fonnte</h4>Usul menyiapkan draf → Anda setujui di tab “Calon klien” → terkirim. Maks 20 pesan/hari, selalu dengan opsi STOP.</div>
+      <div class="wa-lane">${pill(ch.fonnte?.connected, 'Aktif', 'Token belum di-set')}<h4>① Outreach awal · Fonnte</h4>Usul menyiapkan draf → Anda setujui di tab “Calon klien” → terkirim. Maks 20 pesan/hari, selalu dengan opsi menolak yang sopan.</div>
       <div class="wa-arrow">→</div>
-      <div class="wa-lane">${pill(true, 'Otomatis', '')}<h4>② Balasan masuk</h4>Balasan otomatis memindahkan kontak ke <b>Membalas</b> dan muncul di inbox ini. Balasan “STOP” → <b>Jangan hubungi</b> &amp; draf dibatalkan.</div>
+      <div class="wa-lane">${pill(true, 'Otomatis', '')}<h4>② Balasan masuk</h4>Balasan otomatis memindahkan kontak ke <b>Membalas</b> dan muncul di inbox ini. Balasan “STOP” atau penolakan sopan (“belum perlu”) → <b>Jangan hubungi</b>, draf dibatalkan, follow-up berhenti.</div>
       <div class="wa-arrow">→</div>
       <div class="wa-lane">${pill(ch.cloud_api?.connected, 'Tersambung', 'Belum disambungkan')}<h4>③ Percakapan lanjutan · wacrm</h4>Lewat WhatsApp Cloud API resmi: inbox bersama, AI reply, dan calon klien dari iklan klik-ke-WA. Data tetap kembali ke CRM ini.</div>`;
     const counts = { semua: d.conversations.length };

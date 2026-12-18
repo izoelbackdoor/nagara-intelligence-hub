@@ -45,7 +45,7 @@ Pemilik & satu-satunya user: Aa Imam. Bahasa UI, pesan error, komentar, dan comm
 - **Arah** (Chief of Staff): brief pagi/sore via Vercel Cron (00:00 & 10:00 UTC = 07:00 & 17:00 WIB), opsional email ke pemilik.
 - **Usul** (outreach): menyusun draf WA perkenalan dari `crm_leads` → `office_approvals`. Jika AI gagal → draf template (`templateMessage`).
 - **Rawat** (helpdesk, meja Studio NADI): `/api/agents/rawat` {ticket_id} → ringkasan, saran kategori/prioritas, draf balasan dari `kb/` (tanpa `pricing.md` — angka hanya dari penawaran klien). Draf hanya mengisi kotak balasan.
-- Prinsip tidak bisa ditawar: **tidak ada pesan ke klien tanpa persetujuan pemilik.** Kirim WA hanya terjadi di `decideApproval` (klik "Setujui & kirim"). Batas: 20 draf/hari, 20 antrean, 20 kirim/hari. Setiap pesan wajib berakhir dengan opsi "Balas STOP"; balasan STOP → `jangan_hubungi`.
+- Prinsip tidak bisa ditawar: **tidak ada pesan ke klien tanpa persetujuan pemilik.** Kirim WA hanya terjadi di `decideApproval` (klik "Setujui & kirim"). Batas: 20 draf/hari, 20 antrean, 20 kirim/hari. Setiap pesan outreach wajib berakhir dengan opsi menolak yang sopan (`OPT_OUT` di `usul.js`, mis. "Kalau belum perlu, kabari saja ya"). Balasan STOP atau penolakan sopan ("belum perlu", "nanti dulu", `isDecline` di `lib/inbound.js`, hanya prospek tahap outreach, pesan pendek tanpa tanda tanya) → `jangan_hubungi`, follow-up berhenti, Nara membalas sekali dengan sopan.
 - Agen tidak boleh mengarang klaim/harga/testimoni di luar `OFFERS` di `usul.js`.
 - Semua aksi agen dicatat di `office_events` (level: info · teknis · peringatan · bahaya).
 
