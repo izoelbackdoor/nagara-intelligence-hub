@@ -14,6 +14,7 @@
  * Outreach NADI (n8n): GET nadi-progress[?lead=<id>] → ringkasan, calon klien, brief, aktivitas / percakapan
  * Konten NADI: GET konten[?id] (hub_konten / hub_konten_detail) | POST konten {op} (hub_konten_aksi)
  * Studio Desain: GET desain[?id] | GET desain-aset?id (HTML mockup, CSP sandbox) | POST desain-aksi {op: buat|putuskan|ulang}
+ * Outreach WA: GET outreach-jadwal | POST outreach-jadwal-update (jadwal & draf Nadin/Nara, tanpa kirim WA)
  *
  * Env (server saja): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, OFFICE_INGEST_TOKEN
  */
@@ -27,6 +28,7 @@ const hd = require('../../lib/helpdesk');
 const nadi = require('../../lib/nadi-progress');
 const narainbox = require('../../lib/nara-inbox');
 const seo = require('../../lib/seo');
+const outreachJadwal = require('../../lib/outreach-jadwal');
 
 const LEVELS = ['info', 'teknis', 'peringatan', 'bahaya'];
 const clip = (s, n) => String(s ?? '').slice(0, n);
@@ -598,6 +600,8 @@ module.exports = async (req, res) => {
       return sendJson(res, 200, await rpc('hub_sumber', { p_dari: dari, p_sampai: sampai, p_uji: q.uji === '1' }));
     }
     if (action === 'sumber' && req.method === 'POST') return await sumberAksi(body || {}, res);
+    if (action === 'outreach-jadwal' && req.method === 'GET') return sendJson(res, 200, await outreachJadwal.bacaJadwal(req.query || {}));
+    if (action === 'outreach-jadwal-update' && req.method === 'POST') return sendJson(res, 200, await outreachJadwal.simpanJadwal(body || {}));
     // ── Penawaran & kalkulator ──
     if (action === 'quote-settings' && req.method === 'GET') return sendJson(res, 200, await sales.getSettings());
     if (action === 'quote-settings' && req.method === 'POST') return sendJson(res, 200, { ok: true, settings: await sales.saveSettings(body?.settings) });
