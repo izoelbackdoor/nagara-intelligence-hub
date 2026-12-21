@@ -90,4 +90,5 @@ meskipun integrasi-nya dikerjakan belakangan — approval butuh berminggu-minggu
 
 ## Status agen
 
+- 2026-12-21: Filter webhook Umroh diperbaiki. `prosesUmroh` mencatat semua pesan pribadi ke `umroh_pesan` + `umroh_kontak` (salam, "betul", "bisa kami bantu", lampiran/foto). Yang tetap diabaikan: `NARA_UMROH_ABAIKAN`, grup, `status@broadcast`, pesan kosong. Auto-reply tetap mati kecuali `NARA_UMROH_AKTIF=1`. Tes `npm test` lulus (71). Berikutnya: failover model Nara, alarm Telegram. Menunggu pemilik: pilihan API cadangan (Grok/Gemini) dan key di env Vercel.
 - 2026-12-18: Supabase dirapikan (aktif: nagara-command-center + nadi-otomasi; lainnya dijeda). Dokumen runbook-wa.md dan AGENTS.md dibuat. Berikutnya: failover model Nara, alarm Telegram. Menunggu pemilik: pilihan API cadangan (Grok/Gemini) dan key di env Vercel.
