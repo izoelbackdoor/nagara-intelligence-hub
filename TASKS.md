@@ -90,5 +90,6 @@ meskipun integrasi-nya dikerjakan belakangan — approval butuh berminggu-minggu
 
 ## Status agen
 
+- 2026-12-21: Halaman **Outreach WA** (`#outreach-wa`) ditambah di menu Sales NADI. Jadwal 30 hari + riwayat Bot Nadin dan Bot Nara dari tabel `outreach_jadwal`. API `GET /api/office/outreach-jadwal` dan `POST /api/office/outreach-jadwal-update` lewat `api/office/state.js` + `lib/outreach-jadwal.js`. Tidak ada file function baru, tidak ada kirim WA. Halaman lama `#outreach-nadi` tetap. `npm test` lulus. Berikutnya: tinjau PR, lalu merge bila pemilik setuju.
 - 2026-12-21: Filter webhook Umroh diperbaiki. `prosesUmroh` mencatat semua pesan pribadi ke `umroh_pesan` + `umroh_kontak` (salam, "betul", "bisa kami bantu", lampiran/foto). Yang tetap diabaikan: `NARA_UMROH_ABAIKAN`, grup, `status@broadcast`, pesan kosong. Auto-reply tetap mati kecuali `NARA_UMROH_AKTIF=1`. Tes `npm test` lulus (71). Berikutnya: failover model Nara, alarm Telegram. Menunggu pemilik: pilihan API cadangan (Grok/Gemini) dan key di env Vercel.
 - 2026-12-18: Supabase dirapikan (aktif: nagara-command-center + nadi-otomasi; lainnya dijeda). Dokumen runbook-wa.md dan AGENTS.md dibuat. Berikutnya: failover model Nara, alarm Telegram. Menunggu pemilik: pilihan API cadangan (Grok/Gemini) dan key di env Vercel.

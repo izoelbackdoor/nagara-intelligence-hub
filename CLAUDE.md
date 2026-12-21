@@ -16,6 +16,7 @@ Pemilik & satu-satunya user: Aa Imam. Bahasa UI, pesan error, komentar, dan comm
 | `index.html` | Seluruh dashboard (±10.000 baris, HTML+CSS+JS vanilla, tanpa build step) |
 | `js/quote-calc.js` | Kalkulator harga NADI (murni, browser + server) — port dari `Kalkulator_Harga_Website_NADI.xlsx`. Tes: `js/quote-calc.test.js` |
 | `js/sales-ui.js` | UI halaman **Penawaran & Kalkulator** dan **Helpdesk** (dimuat index.html) |
+| `js/outreach-wa-ui.js` | Halaman **Outreach WA**: jadwal 30 hari & riwayat Bot Nadin / Bot Nara |
 | `js/penawaran-paket.js` | Generator dokumen penawaran per paket layanan (A4, surat pengantar opsional) — dipakai tab Klien & layanan |
 | `js/seo-ui.js` · `js/seo-laporan.js` | Tab **Laporan SEO klien** (Sales NADI) + template laporan PDF A4 (salinan di nadi-international `klien/seo-laporan.js`) |
 | `js/iklan-ui.js` | Tab **Iklan Meta & 11 Page FB** (halaman `marketing-content`): data iklan Meta langsung + Analis Meta Ads |
@@ -71,7 +72,7 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 | Hari Ini | `hari-ini` — semua keputusan dari semua tim |
 | Overview NGI | `overview` Ringkasan · `portfolio` Portfolio produk · `business-unit` Per business unit · `legal-compliance` Lisensi & UU PDP · `langganan` Langganan & kuota |
 | Kantor AI | `ai-orchestration` Daftar agen & log (Kantor visual `virtual-office` disembunyikan 5 Des 2026; file `office/` tetap ada, link lama dialihkan) |
-| Sales NADI | `inbox-wa` Inbox WA (halaman pembuka menu) · `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & calon klien · `penawaran` Penawaran & kalkulator · `klien-layanan` Klien & layanan · `seo-klien` Laporan SEO klien |
+| Sales NADI | `inbox-wa` Inbox WA (halaman pembuka menu) · `outreach-wa` Outreach WA · `outreach-nadi` Outreach & brief · `crm-pipeline` CRM & calon klien · `penawaran` Penawaran & kalkulator · `klien-layanan` Klien & layanan · `seo-klien` Laporan SEO klien |
 | Tim Produksi | `produksi` |
 | Studio Desain | `desain` |
 | Konten & Marketing | `konten` Konten NADI · `marketing-content` Iklan Meta & 11 Page FB · `sumber-klien` Sumber klien |
@@ -113,6 +114,12 @@ Menu samping digabung per tim/area (24 Okt 2026). **Jangan menambah menu samping
 - Link Telegram & "Menunggu Anda" di Hari Ini → `<hub_url>/#desain`. Link klien (hanya lihat) masih halaman webhook n8n `desain-lihat` sampai `klien.nagaraku.id` dibuat.
 - Mesin: workflow n8n **NADI 6 - Studio Desain** (Claude + Higgsfield). Migrasi: `supabase/migrations/20261023_hub_04_desain.sql`.
 - **Video final (Remotion, gratis):** folder `video-nadi/` (template `VideoNADI` 1080×1920) dirender oleh GitHub Actions `.github/workflows/render-video.yml` (workflow_dispatch dari n8n, input `payload`). Tanpa secret di GitHub: hasil diunggah ke bucket Storage publik `desain` lewat signed upload URL, lalu laporan ke RPC `desain_render_hasil` (anon, dicek token per render). Aset `Video Final` (`media.endpoint = 'remotion'`) dibuat dari field `edit` Motion Designer dan baru dikirim setelah klip/keyframe di tugas yang sama tuntas; klip gagal → keyframe sumbernya. Migrasi: `supabase/migrations/20261024_desain_render_video.sql`. `video-nadi/` diabaikan Vercel (`.vercelignore`). Lisensi Remotion gratis selama NADI ≤3 karyawan.
+
+## Outreach WA (js/outreach-wa-ui.js)
+
+- Halaman **Outreach WA** (`#outreach-wa`, menu Sales NADI): jadwal 30 hari (22 Des 2026–20 Jan 2027) dan riwayat Bot Nadin (NADI, 0858-8777-9036) serta Bot Nara (Nagara Umroh, 0858-1711-1320). Tab: Ringkasan · Jadwal 30 hari · Riwayat. Halaman lama `#outreach-nadi` tetap ada.
+- Data: tabel `outreach_jadwal` (`bot` nadin|nara, status terjadwal/sudah_dihubungi/terkirim/dibalas/dilewati/berhenti). `GET /api/office/outreach-jadwal` (filter `bot`, `status`, `tanggal`, `hari_ke`, `kategori`, `q`, `tampilan`, `limit`, `offset`, atau `id`) → KPI + strip hari 1–30 + daftar. `POST /api/office/outreach-jadwal-update` mengubah status/jadwal/draf/catatan atau menambah kontak. Logika di `lib/outreach-jadwal.js`. Wajib login.
+- **Tidak mengirim WhatsApp.** Tidak memanggil Fonnte. Hanya perencanaan, tinjauan draf, dan pemantauan status.
 
 ## Outreach & Brief NADI (n8n)
 

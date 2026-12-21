@@ -1867,9 +1867,15 @@
       </div>
     </div>
 
+    <!-- ─── Page: Outreach WA (js/outreach-wa-ui.js) — jadwal 30 hari Nadin & Nara, tanpa kirim WA ─── -->
+    <div id="page-outreach-wa" class="page-section"></div>
+
     <!-- ─── Page: Outreach & Brief NADI (js/sales-ui.js) — data dari n8n/Fonnte/brief.nagaraku.id ─── -->
     <div id="page-outreach-nadi" class="page-section">
       <div id="on-error" class="aio-mock-banner" style="display:none"></div>
+      <div class="ow-banner" style="background:#fbf3e8;border:1px solid rgba(255,122,46,.35);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px">
+        Jadwal 30 hari Bot Nadin &amp; Nara ada di halaman <a href="#outreach-wa" onclick="showPage('outreach-wa');return false;" style="color:var(--brand-orange);font-weight:600;text-decoration:none">Outreach WA</a>. Halaman ini tetap menampilkan progres outreach otomatis NADI.
+      </div>
       <div data-sec="ringkasan" class="rk-panel">
         <div class="aio-kpis" id="on-kpis"></div>
         <div id="rk-list-outreach-nadi"></div>
@@ -5755,6 +5761,7 @@
   <script src="/js/seo-laporan.js"></script>
   <script src="/js/seo-ui.js"></script>
   <script src="/js/langganan-ui.js"></script>
+  <script src="/js/outreach-wa-ui.js"></script>
 <script>
   // ── Auth (server-side: /api/auth/*, kredensial hanya di env Vercel) ──
   function enterDashboard() {
@@ -5845,7 +5852,7 @@
     { key: 'hari',     pages: [['hari-ini', 'Yang menunggu keputusan']] },
     { key: 'ngi',      pages: [['overview', 'Ringkasan'], ['portfolio', 'Portfolio produk'], ['business-unit', 'Per business unit'], ['legal-compliance', 'Lisensi & UU PDP'], ['langganan', 'Langganan & kuota']] },
     { key: 'kantor',   pages: [['ai-orchestration', 'Daftar agen & log']] },
-    { key: 'sales',    pages: [['inbox-wa', 'Inbox WA'], ['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & calon klien'], ['penawaran', 'Penawaran & kalkulator'], ['klien-layanan', 'Klien & layanan'], ['seo-klien', 'Laporan SEO klien']] },
+    { key: 'sales',    pages: [['inbox-wa', 'Inbox WA'], ['outreach-wa', 'Outreach WA'], ['outreach-nadi', 'Outreach & brief'], ['crm-pipeline', 'CRM & calon klien'], ['penawaran', 'Penawaran & kalkulator'], ['klien-layanan', 'Klien & layanan'], ['seo-klien', 'Laporan SEO klien']] },
     { key: 'produksi', pages: [['produksi', 'Alur & proyek']] },
     { key: 'desain',   pages: [['desain', 'Job & hasil']] },
     { key: 'konten',   pages: [['konten', 'Konten NADI'], ['marketing-content', 'Iklan Meta & 11 Page FB'], ['sumber-klien', 'Sumber klien']] },
@@ -5861,6 +5868,7 @@
     'langganan': [['ringkasan', 'Ringkasan'], ['daftar', 'Daftar alat']],
     'ai-orchestration': [['ringkasan', 'Ringkasan'], ['agen', 'Karyawan AI'], ['log', 'Log aktivitas']],
     'inbox-wa': [['ringkasan', 'Ringkasan'], ['percakapan', 'Percakapan']],
+    'outreach-wa': [['ringkasan', 'Ringkasan'], ['jadwal', 'Jadwal 30 hari'], ['riwayat', 'Riwayat']],
     'outreach-nadi': [['ringkasan', 'Ringkasan'], ['klien', 'Calon klien'], ['brief', 'Brief & penawaran'], ['aktivitas', 'Aktivitas kirim']],
     'crm-pipeline': [['ringkasan', 'Ringkasan'], ['antrean', 'Antrean persetujuan'], ['calon', 'Calon klien']],
     'penawaran': [['ringkasan', 'Ringkasan'], ['calc', 'Kalkulator'], ['list', 'Daftar penawaran'], ['settings', 'Pengaturan harga']],
@@ -5877,6 +5885,7 @@
   const RK_ROWS = {
     'hari-ini': '#hi-keputusan .hi-judul',
     'inbox-wa': '#ibx-list .ibx-it-r1 b',
+    'outreach-wa': '#ow-jadwal-body td b, #ow-riwayat-body td b',
     'outreach-nadi': '#on-klien-body tr .on-row b, #on-klien-body b',
     'crm-pipeline': '#crm-body tr td:nth-child(3)',
     'penawaran': '#qt-list-body tr td:nth-child(2)',
@@ -5976,6 +5985,7 @@
     if (window.ccTabLock) return;
     window.ccTabLock = true;
     try {
+      if (page === 'outreach-wa' && typeof owTab === 'function') owTab(id);
       if (page === 'penawaran' && (id === 'list' || id === 'ringkasan') && typeof qtLoadList === 'function') qtLoadList();
       if (page === 'penawaran' && id === 'settings' && typeof qtRenderSettings === 'function') qtRenderSettings();
       if (page === 'portfolio' && (id === 'validasi' || id === 'status') && typeof pfSwitchTab === 'function') pfSwitchTab(id === 'status' ? 'status' : 'validation');
@@ -6072,6 +6082,7 @@
     'sumber-klien':      { title: 'Sumber klien',            sub: 'Dari kanal mana calon klien datang: klik → brief → meeting → penawaran → deal' },
     'marketing-content': { title: 'Marketing & Content',     sub: 'Iklan Meta langsung dari Meta (hanya baca) & antrian konten 11 Facebook Page' },
     'legal-compliance':  { title: 'Legal & Compliance',      sub: 'Checklist lisensi & UU PDP (sebagian data asli, sebagian ilustratif)' },
+    'outreach-wa':       { title: 'Outreach WA',            sub: 'Jadwal 30 hari & riwayat Bot Nadin (NADI) dan Bot Nara (Nagara Umroh) — tinjau draf, tanpa kirim WA dari halaman ini' },
     'outreach-nadi':     { title: 'Outreach & Brief NADI',  sub: 'WA otomatis dari 0858 (n8n + Fonnte), balasan bot, brief brief.nagaraku.id, harga penawaran & bottom' },
     'penawaran':         { title: 'Penawaran & Kalkulator',  sub: 'Kalkulator harga NADI → penawaran bernomor → kirim WA lewat persetujuan → klien setujui online' },
     'helpdesk':          { title: 'Helpdesk',                sub: 'Tiket support klien NADI — SLA, draf balasan agen Rawat, kirim via WA/email' },
@@ -6136,6 +6147,7 @@
     if (name === 'konten') ktInit();
     else if (typeof ktStop === 'function') ktStop();
     if (name === 'desain') dsInit();
+    if (name === 'outreach-wa' && typeof owInit === 'function') owInit();
     if (name === 'outreach-nadi') onInit();
     else if (typeof onStop === 'function') onStop();
     if (name === 'penawaran') { qtInit(); if (typeof qtLoadList === 'function') qtLoadList(); }
