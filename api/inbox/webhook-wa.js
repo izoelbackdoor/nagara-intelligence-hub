@@ -39,7 +39,17 @@ module.exports = async (req, res) => {
 
     // Nomor Nagara Umroh (perangkat Fonnte terpisah): ?unit=umroh → inbox Umroh sendiri, tanpa Airtable/n8n/CRM NADI.
     if (String(req.query?.unit || '') === 'umroh') {
-      return res.status(200).json(await require('../../lib/umroh-inbox').terimaWebhook(body))
+      // Simpan & proses dulu di inbox Umroh (umroh_pesan / umroh_kontak), baru kirim salinan.
+      let hasil
+      try { hasil = await require('../../lib/umroh-inbox').terimaWebhook(body) }
+      catch (e) { console.error('[webhook-wa] umroh error:', e.message); hasil = { status: 'error', message: 'gagal proses' } }
+      // Salinan payload mentah ke n8n (mis. Fonnte Inbound -> GrokBot). Timeout pendek + try/catch:
+      // kegagalan/lambatnya penerus tidak boleh mengubah hasil penyimpanan inbox Umroh.
+      if (process.env.WA_FORWARD_URL) {
+        try { await fetch(process.env.WA_FORWARD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(3000) }) }
+        catch (e) { console.error('[webhook-wa] forward umroh gagal:', e.message) }
+      }
+      return res.status(200).json(hasil)
     }
 
     // Salinan ke sistem lama (n8n) — tidak boleh menahan/menggagalkan webhook ini.
